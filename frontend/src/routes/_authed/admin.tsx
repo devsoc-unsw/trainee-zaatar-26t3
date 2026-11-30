@@ -4,7 +4,7 @@ export const Route = createFileRoute("/_authed/admin")({
   beforeLoad: () => {
     const isAdmin = true; // TODO: replace with real admin check
     if (!isAdmin) {
-      throw redirect({ to: "/" });
+      throw redirect({ to: "/no-access" });
     }
   },
 });

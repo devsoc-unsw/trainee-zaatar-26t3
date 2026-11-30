@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AuthedAdminRouteImport } from './routes/_authed/admin'
+import { Route as AuthedNoAccessRouteImport } from './routes/_authed/no-access'
 import { Route as AuthedOnboardingRouteImport } from './routes/_authed/onboarding'
 import { Route as AuthedAdminIndexRouteImport } from './routes/_authed/admin/index'
 import { Route as AuthedInviteInviteCodeRouteImport } from './routes/_authed/invite/$inviteCode'
@@ -42,6 +43,11 @@ const SignInRoute = SignInRouteImport.update({
 const AuthedAdminRoute = AuthedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedNoAccessRoute = AuthedNoAccessRouteImport.update({
+  id: '/no-access',
+  path: '/no-access',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedOnboardingRoute = AuthedOnboardingRouteImport.update({
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/sign-in': typeof SignInRoute
   '/admin': typeof AuthedAdminRouteWithChildren
+  '/no-access': typeof AuthedNoAccessRoute
   '/onboarding': typeof AuthedOnboardingRoute
   '/invite/$inviteCode': typeof AuthedInviteInviteCodeRoute
   '/admin/': typeof AuthedAdminIndexRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sign-in': typeof SignInRoute
+  '/no-access': typeof AuthedNoAccessRoute
   '/onboarding': typeof AuthedOnboardingRoute
   '/invite/$inviteCode': typeof AuthedInviteInviteCodeRoute
   '/admin': typeof AuthedAdminIndexRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/_authed': typeof AuthedRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/_authed/admin': typeof AuthedAdminRouteWithChildren
+  '/_authed/no-access': typeof AuthedNoAccessRoute
   '/_authed/onboarding': typeof AuthedOnboardingRoute
   '/_authed/invite/$inviteCode': typeof AuthedInviteInviteCodeRoute
   '/_authed/admin/': typeof AuthedAdminIndexRoute
@@ -163,6 +172,7 @@ export interface FileRouteTypes {
     | '/'
     | '/sign-in'
     | '/admin'
+    | '/no-access'
     | '/onboarding'
     | '/invite/$inviteCode'
     | '/admin/'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/sign-in'
+    | '/no-access'
     | '/onboarding'
     | '/invite/$inviteCode'
     | '/admin'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/_authed'
     | '/sign-in'
     | '/_authed/admin'
+    | '/_authed/no-access'
     | '/_authed/onboarding'
     | '/_authed/invite/$inviteCode'
     | '/_authed/admin/'
@@ -242,6 +254,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthedAdminRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/no-access': {
+      id: '/_authed/no-access'
+      path: '/no-access'
+      fullPath: '/no-access'
+      preLoaderRoute: typeof AuthedNoAccessRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/onboarding': {
@@ -377,6 +396,7 @@ const AuthedCohortsCohortIdMemberRouteWithChildren =
 
 interface AuthedRouteChildren {
   AuthedAdminRoute: typeof AuthedAdminRouteWithChildren
+  AuthedNoAccessRoute: typeof AuthedNoAccessRoute
   AuthedOnboardingRoute: typeof AuthedOnboardingRoute
   AuthedInviteInviteCodeRoute: typeof AuthedInviteInviteCodeRoute
   AuthedCohortsCohortIdMemberRoute: typeof AuthedCohortsCohortIdMemberRouteWithChildren
@@ -385,6 +405,7 @@ interface AuthedRouteChildren {
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAdminRoute: AuthedAdminRouteWithChildren,
+  AuthedNoAccessRoute: AuthedNoAccessRoute,
   AuthedOnboardingRoute: AuthedOnboardingRoute,
   AuthedInviteInviteCodeRoute: AuthedInviteInviteCodeRoute,
   AuthedCohortsCohortIdMemberRoute:
