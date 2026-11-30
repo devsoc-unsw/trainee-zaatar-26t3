@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/_authed/cohorts/$cohortId/onboarding")({
+export const Route = createFileRoute("/_authed/cohorts/$cohortId/cohort-onboarding")({
   component: CohortsOnboarding,
 });
 

@@ -11,16 +11,16 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as AuthedAccountOnboardingRouteImport } from './routes/_authed/account-onboarding'
 import { Route as AuthedAdminRouteImport } from './routes/_authed/admin'
 import { Route as AuthedNoAccessRouteImport } from './routes/_authed/no-access'
-import { Route as AuthedOnboardingRouteImport } from './routes/_authed/onboarding'
 import { Route as AuthedAdminIndexRouteImport } from './routes/_authed/admin/index'
 import { Route as AuthedAdminSettingsRouteImport } from './routes/_authed/admin/settings'
 import { Route as AuthedInviteInviteCodeRouteImport } from './routes/_authed/invite/$inviteCode'
 import { Route as AuthedAdminCohortsCohortIdRouteImport } from './routes/_authed/admin/cohorts/$cohortId'
 import { Route as AuthedCohortsCohortIdIndexRouteImport } from './routes/_authed/cohorts/$cohortId/index'
 import { Route as AuthedCohortsCohortIdMemberRouteImport } from './routes/_authed/cohorts/$cohortId/_member'
-import { Route as AuthedCohortsCohortIdOnboardingRouteImport } from './routes/_authed/cohorts/$cohortId/onboarding'
+import { Route as AuthedCohortsCohortIdCohortOnboardingRouteImport } from './routes/_authed/cohorts/$cohortId/cohort-onboarding'
 import { Route as AuthedAdminCohortsCohortIdMembersRouteImport } from './routes/_authed/admin/cohorts/$cohortId/members'
 import { Route as AuthedAdminCohortsCohortIdTeamsRouteImport } from './routes/_authed/admin/cohorts/$cohortId/teams'
 import { Route as AuthedCohortsCohortIdMemberMembersRouteImport } from './routes/_authed/cohorts/$cohortId/_member/members'
@@ -36,6 +36,11 @@ const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedAccountOnboardingRoute = AuthedAccountOnboardingRouteImport.update({
+  id: '/account-onboarding',
+  path: '/account-onboarding',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedAdminRoute = AuthedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -44,11 +49,6 @@ const AuthedAdminRoute = AuthedAdminRouteImport.update({
 const AuthedNoAccessRoute = AuthedNoAccessRouteImport.update({
   id: '/no-access',
   path: '/no-access',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedOnboardingRoute = AuthedOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedAdminIndexRoute = AuthedAdminIndexRouteImport.update({
@@ -84,10 +84,10 @@ const AuthedCohortsCohortIdMemberRoute =
     path: '/cohorts/$cohortId',
     getParentRoute: () => AuthedRoute,
   } as any)
-const AuthedCohortsCohortIdOnboardingRoute =
-  AuthedCohortsCohortIdOnboardingRouteImport.update({
-    id: '/cohorts/$cohortId/onboarding',
-    path: '/cohorts/$cohortId/onboarding',
+const AuthedCohortsCohortIdCohortOnboardingRoute =
+  AuthedCohortsCohortIdCohortOnboardingRouteImport.update({
+    id: '/cohorts/$cohortId/cohort-onboarding',
+    path: '/cohorts/$cohortId/cohort-onboarding',
     getParentRoute: () => AuthedRoute,
   } as any)
 const AuthedAdminCohortsCohortIdMembersRoute =
@@ -123,15 +123,15 @@ const AuthedCohortsCohortIdMemberTeamRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account-onboarding': typeof AuthedAccountOnboardingRoute
   '/admin': typeof AuthedAdminRouteWithChildren
   '/no-access': typeof AuthedNoAccessRoute
-  '/onboarding': typeof AuthedOnboardingRoute
   '/admin/settings': typeof AuthedAdminSettingsRoute
   '/invite/$inviteCode': typeof AuthedInviteInviteCodeRoute
   '/admin/': typeof AuthedAdminIndexRoute
   '/admin/cohorts/$cohortId': typeof AuthedAdminCohortsCohortIdRouteWithChildren
   '/cohorts/$cohortId': typeof AuthedCohortsCohortIdMemberRouteWithChildren
-  '/cohorts/$cohortId/onboarding': typeof AuthedCohortsCohortIdOnboardingRoute
+  '/cohorts/$cohortId/cohort-onboarding': typeof AuthedCohortsCohortIdCohortOnboardingRoute
   '/cohorts/$cohortId/': typeof AuthedCohortsCohortIdIndexRoute
   '/admin/cohorts/$cohortId/members': typeof AuthedAdminCohortsCohortIdMembersRoute
   '/admin/cohorts/$cohortId/teams': typeof AuthedAdminCohortsCohortIdTeamsRoute
@@ -141,14 +141,14 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account-onboarding': typeof AuthedAccountOnboardingRoute
   '/no-access': typeof AuthedNoAccessRoute
-  '/onboarding': typeof AuthedOnboardingRoute
   '/admin/settings': typeof AuthedAdminSettingsRoute
   '/invite/$inviteCode': typeof AuthedInviteInviteCodeRoute
   '/admin': typeof AuthedAdminIndexRoute
   '/admin/cohorts/$cohortId': typeof AuthedAdminCohortsCohortIdRouteWithChildren
   '/cohorts/$cohortId': typeof AuthedCohortsCohortIdIndexRoute
-  '/cohorts/$cohortId/onboarding': typeof AuthedCohortsCohortIdOnboardingRoute
+  '/cohorts/$cohortId/cohort-onboarding': typeof AuthedCohortsCohortIdCohortOnboardingRoute
   '/admin/cohorts/$cohortId/members': typeof AuthedAdminCohortsCohortIdMembersRoute
   '/admin/cohorts/$cohortId/teams': typeof AuthedAdminCohortsCohortIdTeamsRoute
   '/cohorts/$cohortId/members': typeof AuthedCohortsCohortIdMemberMembersRoute
@@ -159,15 +159,15 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authed': typeof AuthedRouteWithChildren
+  '/_authed/account-onboarding': typeof AuthedAccountOnboardingRoute
   '/_authed/admin': typeof AuthedAdminRouteWithChildren
   '/_authed/no-access': typeof AuthedNoAccessRoute
-  '/_authed/onboarding': typeof AuthedOnboardingRoute
   '/_authed/admin/settings': typeof AuthedAdminSettingsRoute
   '/_authed/invite/$inviteCode': typeof AuthedInviteInviteCodeRoute
   '/_authed/admin/': typeof AuthedAdminIndexRoute
   '/_authed/admin/cohorts/$cohortId': typeof AuthedAdminCohortsCohortIdRouteWithChildren
   '/_authed/cohorts/$cohortId/_member': typeof AuthedCohortsCohortIdMemberRouteWithChildren
-  '/_authed/cohorts/$cohortId/onboarding': typeof AuthedCohortsCohortIdOnboardingRoute
+  '/_authed/cohorts/$cohortId/cohort-onboarding': typeof AuthedCohortsCohortIdCohortOnboardingRoute
   '/_authed/cohorts/$cohortId/': typeof AuthedCohortsCohortIdIndexRoute
   '/_authed/admin/cohorts/$cohortId/members': typeof AuthedAdminCohortsCohortIdMembersRoute
   '/_authed/admin/cohorts/$cohortId/teams': typeof AuthedAdminCohortsCohortIdTeamsRoute
@@ -179,15 +179,15 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account-onboarding'
     | '/admin'
     | '/no-access'
-    | '/onboarding'
     | '/admin/settings'
     | '/invite/$inviteCode'
     | '/admin/'
     | '/admin/cohorts/$cohortId'
     | '/cohorts/$cohortId'
-    | '/cohorts/$cohortId/onboarding'
+    | '/cohorts/$cohortId/cohort-onboarding'
     | '/cohorts/$cohortId/'
     | '/admin/cohorts/$cohortId/members'
     | '/admin/cohorts/$cohortId/teams'
@@ -197,14 +197,14 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account-onboarding'
     | '/no-access'
-    | '/onboarding'
     | '/admin/settings'
     | '/invite/$inviteCode'
     | '/admin'
     | '/admin/cohorts/$cohortId'
     | '/cohorts/$cohortId'
-    | '/cohorts/$cohortId/onboarding'
+    | '/cohorts/$cohortId/cohort-onboarding'
     | '/admin/cohorts/$cohortId/members'
     | '/admin/cohorts/$cohortId/teams'
     | '/cohorts/$cohortId/members'
@@ -214,15 +214,15 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authed'
+    | '/_authed/account-onboarding'
     | '/_authed/admin'
     | '/_authed/no-access'
-    | '/_authed/onboarding'
     | '/_authed/admin/settings'
     | '/_authed/invite/$inviteCode'
     | '/_authed/admin/'
     | '/_authed/admin/cohorts/$cohortId'
     | '/_authed/cohorts/$cohortId/_member'
-    | '/_authed/cohorts/$cohortId/onboarding'
+    | '/_authed/cohorts/$cohortId/cohort-onboarding'
     | '/_authed/cohorts/$cohortId/'
     | '/_authed/admin/cohorts/$cohortId/members'
     | '/_authed/admin/cohorts/$cohortId/teams'
@@ -252,6 +252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/account-onboarding': {
+      id: '/_authed/account-onboarding'
+      path: '/account-onboarding'
+      fullPath: '/account-onboarding'
+      preLoaderRoute: typeof AuthedAccountOnboardingRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/admin': {
       id: '/_authed/admin'
       path: '/admin'
@@ -264,13 +271,6 @@ declare module '@tanstack/react-router' {
       path: '/no-access'
       fullPath: '/no-access'
       preLoaderRoute: typeof AuthedNoAccessRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/onboarding': {
-      id: '/_authed/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AuthedOnboardingRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/admin/': {
@@ -315,11 +315,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedCohortsCohortIdMemberRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/cohorts/$cohortId/onboarding': {
-      id: '/_authed/cohorts/$cohortId/onboarding'
-      path: '/cohorts/$cohortId/onboarding'
-      fullPath: '/cohorts/$cohortId/onboarding'
-      preLoaderRoute: typeof AuthedCohortsCohortIdOnboardingRouteImport
+    '/_authed/cohorts/$cohortId/cohort-onboarding': {
+      id: '/_authed/cohorts/$cohortId/cohort-onboarding'
+      path: '/cohorts/$cohortId/cohort-onboarding'
+      fullPath: '/cohorts/$cohortId/cohort-onboarding'
+      preLoaderRoute: typeof AuthedCohortsCohortIdCohortOnboardingRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/admin/cohorts/$cohortId/members': {
@@ -414,23 +414,24 @@ const AuthedCohortsCohortIdMemberRouteWithChildren =
   )
 
 interface AuthedRouteChildren {
+  AuthedAccountOnboardingRoute: typeof AuthedAccountOnboardingRoute
   AuthedAdminRoute: typeof AuthedAdminRouteWithChildren
   AuthedNoAccessRoute: typeof AuthedNoAccessRoute
-  AuthedOnboardingRoute: typeof AuthedOnboardingRoute
   AuthedInviteInviteCodeRoute: typeof AuthedInviteInviteCodeRoute
   AuthedCohortsCohortIdMemberRoute: typeof AuthedCohortsCohortIdMemberRouteWithChildren
-  AuthedCohortsCohortIdOnboardingRoute: typeof AuthedCohortsCohortIdOnboardingRoute
+  AuthedCohortsCohortIdCohortOnboardingRoute: typeof AuthedCohortsCohortIdCohortOnboardingRoute
   AuthedCohortsCohortIdIndexRoute: typeof AuthedCohortsCohortIdIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedAccountOnboardingRoute: AuthedAccountOnboardingRoute,
   AuthedAdminRoute: AuthedAdminRouteWithChildren,
   AuthedNoAccessRoute: AuthedNoAccessRoute,
-  AuthedOnboardingRoute: AuthedOnboardingRoute,
   AuthedInviteInviteCodeRoute: AuthedInviteInviteCodeRoute,
   AuthedCohortsCohortIdMemberRoute:
     AuthedCohortsCohortIdMemberRouteWithChildren,
-  AuthedCohortsCohortIdOnboardingRoute: AuthedCohortsCohortIdOnboardingRoute,
+  AuthedCohortsCohortIdCohortOnboardingRoute:
+    AuthedCohortsCohortIdCohortOnboardingRoute,
   AuthedCohortsCohortIdIndexRoute: AuthedCohortsCohortIdIndexRoute,
 }
 
