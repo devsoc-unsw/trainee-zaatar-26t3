@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/_authed/onboarding')({
-  component: IdentityOnboarding,
+  component: AccountOnboarding,
 });
 
-function IdentityOnboarding() {
+function AccountOnboarding() {
   return <div>Hello "/_authed/onboarding"!</div>;
 }
