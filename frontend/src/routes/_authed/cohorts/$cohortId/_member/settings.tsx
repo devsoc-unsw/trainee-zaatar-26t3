@@ -6,7 +6,7 @@ export const Route = createFileRoute(
   component: Settings,
 });
 
-// TODO: add profile editing + sign out 
+// TODO: add profile editing + sign out
 function Settings() {
   return <div>Hello "/_authed/cohorts/$cohortId/settings"!</div>;
 }

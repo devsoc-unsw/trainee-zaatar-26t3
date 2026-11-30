@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/_authed/no-access')({
+export const Route = createFileRoute("/_authed/no-access")({
   component: NoAccessPage,
 });
 
