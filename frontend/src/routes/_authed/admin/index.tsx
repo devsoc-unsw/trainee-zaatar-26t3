@@ -1,10 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authed/admin/")({
   component: Admin,
 });
 
 function Admin() {
-  // admin dashboard with all the cohorts
-  return <div>Hello "/_authed/admin/"!</div>;
+  // admin dashboard with button for settings
+  <div>
+      <h1>Admin Dashboard</h1>
+      <Link to="/admin/settings">Settings</Link>
+    </div>
 }
