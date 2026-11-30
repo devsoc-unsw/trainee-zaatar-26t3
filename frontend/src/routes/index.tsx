@@ -1,14 +1,30 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+
+type LandingSearch = {
+  redirect?: string; // page to return to after signing in
+};
 
 export const Route = createFileRoute("/")({
-  component: Home,
+  validateSearch: (search: Record<string, unknown>): LandingSearch => ({
+    redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+  }),
+  component: Landing,
 });
 
-function Home() {
+function Landing() {
+  const { redirect } = Route.useSearch();
+  const navigate = useNavigate();
+
+  function handleSignIn() {
+    // TODO: real Discord sign in
+    navigate({ href: redirect ?? "/onboarding" });
+  }
+
   return (
-    <div className="p-8">
-      <h1 className="text-4xl font-bold">Welcome to TanStack Start</h1>
-      <p className="mt-4 text-lg">Tangles Home</p>
+    <div>
+      <h1>Tangles</h1>
+      <button onClick={handleSignIn}>Continue with Discord</button>
+      <p>New here? We'll create your account automatically.</p>
     </div>
   );
 }

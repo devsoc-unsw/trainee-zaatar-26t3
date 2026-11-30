@@ -6,7 +6,7 @@ export const Route = createFileRoute("/_authed")({
     const hasAccount = true; // TODO: has the user finished account onboarding?
     if (!isSignedIn) {
       throw redirect({
-        to: "/sign-in",
+        to: "/", // redirects to landing page
         search: { redirect: location.href },
       });
     }
