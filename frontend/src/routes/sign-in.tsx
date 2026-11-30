@@ -16,7 +16,7 @@ function SignIn() {
   const navigate = useNavigate();
 
   function handleSignIn() {
-    // TODO: signIn logic
+    // TODO: signIn logic using discord
     navigate({ href: redirect ?? "/" });
   }
 
