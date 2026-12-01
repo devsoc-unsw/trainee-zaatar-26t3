@@ -23,6 +23,7 @@ pnpm dev
 
 ```bash
 pnpm format   # formats code + runs ESLint fixes; fix anything it still reports
+pnpm check    # confirms formatting, lint and type all pass without changing files
 ```
 
 ## Add a page
