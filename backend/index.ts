@@ -1,0 +1,35 @@
+import express from "express";
+import cors from "cors";
+import morgan from "morgan";
+import { auth } from "./utils/auth";
+import { createServer } from "http";
+import { toNodeHandler } from "better-auth/node";
+
+// Create Express application, WebSocket server and HTTP server
+const app = express();
+const server = createServer(app);
+
+// Use CORS and logging middleware
+app.use(
+  cors({
+    origin: ["http://localhost:3001", "https://tangles.app"],
+    credentials: true,
+    optionsSuccessStatus: 200,
+  }),
+);
+app.use(morgan(":method :url :status"));
+
+// Use Better Auth routes
+app.all("/api/auth/{*any}", toNodeHandler(auth));
+
+// Use JSON middleware
+app.use(express.json());
+
+// Add routers
+// app.use("/users", userRouter);
+
+// Start server
+const port = process.env.PORT || 3000;
+server.listen(port, () => {
+  console.log(`Listening on http://localhost:${port}`);
+});
