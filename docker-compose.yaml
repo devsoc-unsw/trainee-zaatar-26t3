@@ -1,26 +1,16 @@
 services:
   db:
-    container_name: zaatar-db
-    image: postgres:18.7
-
+    image: postgres:18
     restart: unless-stopped
-
+    environment:
+      POSTGRES_USER: zaatar
+      POSTGRES_PASSWORD: zaatar
+      POSTGRES_DB: zaatar
     ports:
       - "5432:5432"
 
     volumes:
-      - hephaestus-postgres-data:/var/lib/postgresql/data
-
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: hephaestus
-
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d hephaestus"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+      - pg_data:/var/lib/postgresql
 
 volumes:
-  zaatar-postgres-data:
+  pg_data:

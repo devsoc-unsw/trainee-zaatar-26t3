@@ -1,5 +1,4 @@
 import { betterAuth } from "better-auth";
-import { username } from "better-auth/plugins";
 import generator from "./snowflake";
 
 export const auth = betterAuth({
@@ -7,16 +6,13 @@ export const auth = betterAuth({
   trustedOrigins: ["http://localhost:3001", "https://chattr.maskd.dev"],
   baseURL: process.env.BETTER_AUTH_URL,
   emailAndPassword: {
-    enabled: true,
+    enabled: false,
   },
   socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID as string,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-    },
-    github: {
-      clientId: process.env.GITHUB_CLIENT_ID as string,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
+    discord: {
+      clientId: process.env.DISCORD_CLIENT_ID as string,
+      clientSecret: process.env.DISCORD_CLIENT_SECRET as string,
+      scope: ["identify", "email", "guilds.join"]
     },
   },
   account: {
@@ -25,12 +21,7 @@ export const auth = betterAuth({
       trustedProviders: ["google", "github"],
     },
   },
-  plugins: [
-    username({
-      minUsernameLength: 3,
-      maxUsernameLength: 20,
-    }),
-  ],
+  plugins: [],
   user: {
     modelName: "users",
   },

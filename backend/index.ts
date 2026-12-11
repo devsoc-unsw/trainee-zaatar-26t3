@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import morgan from "morgan";
-import { auth } from "./utils/auth";
+import { auth } from "./lib/auth";
 import { createServer } from "http";
 import { toNodeHandler } from "better-auth/node";
 
