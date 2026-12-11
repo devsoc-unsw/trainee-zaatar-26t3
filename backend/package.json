@@ -5,11 +5,12 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx index.ts",
-    "check": "tsc -b",
-    "build": "pnpm check && esbuild index.ts --bundle --platform=node --packages=external --format=esm --outdir=dist",
+    "check": "tsc -b && pnpm format:check",
+    "build": "tsc -b && esbuild index.ts --bundle --platform=node --packages=external --format=esm --outdir=dist",
     "test": "echo \"Error: no test specified\" && exit 1",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "postinstall": "prisma generate"
   },
   "keywords": [],
   "author": "",
