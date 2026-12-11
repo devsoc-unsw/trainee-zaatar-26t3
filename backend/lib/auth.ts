@@ -1,8 +1,12 @@
 import { betterAuth } from "better-auth";
 import generator from "./snowflake";
+import {prismaAdapter} from "@better-auth/prisma-adapter";
+import {prisma} from "./prisma";
 
 export const auth = betterAuth({
-  // TODO: add database,
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+  }),
   trustedOrigins: ["http://localhost:3001", "https://chattr.maskd.dev"],
   baseURL: process.env.BETTER_AUTH_URL,
   emailAndPassword: {
@@ -12,24 +16,22 @@ export const auth = betterAuth({
     discord: {
       clientId: process.env.DISCORD_CLIENT_ID as string,
       clientSecret: process.env.DISCORD_CLIENT_SECRET as string,
-      scope: ["identify", "email", "guilds.join"]
+      scope: ["identify", "email", "guilds.join"],
+      mapProfileToUser: profile => ({
+        discordId: profile.id
+      })
     },
   },
   account: {
-    modelName: "accounts",
     accountLinking: {
-      trustedProviders: ["google", "github"],
+      trustedProviders: ["discord"],
     },
   },
   plugins: [],
   user: {
-    modelName: "users",
-  },
-  session: {
-    modelName: "sessions",
-  },
-  verification: {
-    modelName: "verifications",
+    additionalFields: {
+      discordId: {type: "string", required: true},
+    }
   },
   advanced: {
     database: {
