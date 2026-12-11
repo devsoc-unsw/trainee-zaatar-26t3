@@ -3,6 +3,7 @@ import cors from "cors";
 import morgan from "morgan";
 import { auth } from "./lib/auth";
 import { createServer } from "http";
+import userRouter from "./routes/users";
 import { toNodeHandler } from "better-auth/node";
 
 // Create Express application, WebSocket server and HTTP server
@@ -26,7 +27,7 @@ app.all("/api/auth/{*any}", toNodeHandler(auth));
 app.use(express.json());
 
 // Add routers
-// app.use("/users", userRouter);
+app.use("/users", userRouter);
 
 // Start server
 const port = process.env.PORT || 3000;
