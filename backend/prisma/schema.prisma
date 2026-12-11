@@ -11,18 +11,19 @@ datasource db {
 }
 
 model User {
-  id              String       @id
+  id              String         @id
   name            String
   email           String
-  emailVerified   Boolean      @default(false) @map("email_verified")
+  emailVerified   Boolean        @default(false) @map("email_verified")
   image           String?
-  createdAt       DateTime     @default(now()) @map("created_at")
-  updatedAt       DateTime     @updatedAt @map("updated_at")
-  discordId       String       @map("discord_id")
-  discordUsername String       @map("discord_username")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  discordId       String         @map("discord_id")
+  discordUsername String         @map("discord_username")
   sessions        Session[]
   accounts        Account[]
   profile         UserProfile?
+  memberships     CohortMember[]
 
   @@unique([email])
   @@map("users")
@@ -89,4 +90,66 @@ model Verification {
 
   @@index([identifier])
   @@map("verifications")
+}
+
+enum CohortRole {
+  lead
+  trainee
+}
+
+model Cohort {
+  id          String         @id
+  name        String
+  description String?
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  members     CohortMember[]
+  invites     Invite[]
+
+  @@map("cohorts")
+}
+
+model CohortMember {
+  id        String               @id
+  cohort    Cohort               @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  cohortId  String               @map("cohort_id")
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String               @map("user_id")
+  role      CohortRole
+  profile   CohortMemberProfile?
+  createdAt DateTime             @default(now()) @map("created_at")
+  updatedAt DateTime             @updatedAt @map("updated_at")
+
+  @@unique([cohortId, userId])
+  @@index([userId])
+  @@map("cohort_members")
+}
+
+model CohortMemberProfile {
+  id        Int          @id @default(autoincrement())
+  member    CohortMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  memberId  String       @unique @map("member_id")
+  focus     String
+  timeline  String
+  ideas     String[]
+  site      String?
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  @@map("cohort_member_profiles")
+}
+
+model Invite {
+  inviteCode     String     @id @map("invite_code")
+  cohort         Cohort     @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  cohortId       String     @map("cohort_id")
+  type           CohortRole
+  expirationDate DateTime   @map("expiration_date")
+  uses           Int        @default(0)
+  maxUses        Int?       @map("max_uses")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  @@index([cohortId])
+  @@map("invites")
 }
