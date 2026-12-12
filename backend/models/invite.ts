@@ -13,6 +13,25 @@ export type Invite = {
 };
 
 /**
+ * Turn a database invite into the API's invite object.
+ */
+export function toInvite(invite: {
+  inviteCode: string;
+  type: "lead" | "trainee";
+  expirationDate: Date;
+  uses: number;
+  maxUses: number | null;
+}): Invite {
+  return {
+    inviteCode: invite.inviteCode,
+    type: invite.type,
+    expirationDate: invite.expirationDate.toISOString(),
+    uses: invite.uses,
+    maxUses: invite.maxUses,
+  };
+}
+
+/**
  * The type used to represent an invite with its cohort, returned by GET /invites/:inviteCode
  */
 export type InviteDetails = {

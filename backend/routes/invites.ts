@@ -50,7 +50,7 @@ router.get("/:inviteCode", async (req, res) => {
 router.post("/:inviteCode", async (req, res) => {
   // Get the signed-in user
   const session = await auth.api.getSession({
-    // Convert express to betterauth
+    // Convert Express's headers to Betterauth's expected format
     headers: fromNodeHeaders(req.headers),
   });
 
@@ -99,13 +99,11 @@ router.post("/:inviteCode", async (req, res) => {
       data: { uses: { increment: 1 } },
     });
 
-    res
-      .status(201)
-      .json({
-        cohortId: member.cohortId,
-        memberId: member.id,
-        role: member.role,
-      });
+    res.status(201).json({
+      cohortId: member.cohortId,
+      memberId: member.id,
+      role: member.role,
+    });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&

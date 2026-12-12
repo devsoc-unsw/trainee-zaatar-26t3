@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import generator from "../lib/snowflake";
+import { randomUUID } from "node:crypto";
 import {
   Cohort,
   CreateCohort,
@@ -8,6 +9,7 @@ import {
   UpdateCohort,
   updateCohortSchema,
 } from "../models/cohort";
+import { CreateInvite, createInviteSchema, toInvite } from "../models/invite";
 import { validateBody } from "../middleware/validate-body";
 
 // Create router for route group
@@ -125,6 +127,62 @@ router.delete("/:cohortId", async (req, res) => {
   }
 
   res.sendStatus(204);
+});
+
+/**
+ * Create a new invite for a cohort.
+ */
+router.post<{ cohortId: string }>(
+  "/:cohortId/invites",
+  validateBody(createInviteSchema),
+  async (req, res) => {
+    const cohortId = req.params.cohortId;
+    const newInvite: CreateInvite = req.body;
+
+    // Check cohort exists
+    const cohort = await prisma.cohort.findUnique({ where: { id: cohortId } });
+    if (!cohort) {
+      return res.status(404).json({
+        code: 404,
+        message: "No cohort found with provided ID.",
+      });
+    }
+
+    const invite = await prisma.invite.create({
+      data: {
+        inviteCode: randomUUID(),
+        cohortId,
+        type: newInvite.type,
+        expirationDate: new Date(newInvite.expirationDate),
+        maxUses: newInvite.maxUses ?? null,
+      },
+    });
+
+    res.status(201).json(toInvite(invite));
+  },
+);
+
+/**
+ * Get all invites for a cohort, newest first.
+ */
+router.get("/:cohortId/invites", async (req, res) => {
+  const cohortId = req.params.cohortId;
+
+  // Check cohort exists
+  const cohort = await prisma.cohort.findUnique({ where: { id: cohortId } });
+  if (!cohort) {
+    return res.status(404).json({
+      code: 404,
+      message: "No cohort found with provided ID.",
+    });
+  }
+
+  const invites = await prisma.invite.findMany({
+    where: { cohortId },
+    orderBy: { createdAt: "desc" },
+  });
+
+  res.status(200).json(invites.map(toInvite));
 });
 
 // Export router as default.
