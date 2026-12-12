@@ -17,7 +17,8 @@ router.get("/:inviteCode", async (req, res) => {
 
   const invite = await prisma.invite.findUnique({
     where: { inviteCode },
-    include: { cohort: true }, // As the relation field is a link not stored data
+    // As the relation field is a link not stored data
+    include: { cohort: true },
   });
 
   // Check invite exists
@@ -54,7 +55,7 @@ router.post("/:inviteCode", async (req, res) => {
     headers: fromNodeHeaders(req.headers),
   });
 
-  // Frontend _auted.tsx would redirect them to sign-in, this is for security
+  // Frontend _authed.tsx would redirect them to sign-in, this is for security
   if (!session) {
     return res.status(401).json({
       code: 401,

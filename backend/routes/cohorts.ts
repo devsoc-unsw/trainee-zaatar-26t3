@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma";
 import generator from "../lib/snowflake";
 import { randomUUID } from "node:crypto";
 import {
-  Cohort,
+  toCohort,
   CreateCohort,
   createCohortSchema,
   UpdateCohort,
@@ -14,23 +14,6 @@ import { validateBody } from "../middleware/validate-body";
 
 // Create router for route group
 const router = Router();
-
-/**
- * Turn a database cohort into API's cohort object.
- */
-function toCohort(cohort: {
-  id: string;
-  name: string;
-  description: string | null;
-  createdAt: Date;
-}): Cohort {
-  return {
-    id: cohort.id,
-    name: cohort.name,
-    description: cohort.description,
-    createdAt: cohort.createdAt.toISOString(),
-  };
-}
 
 /**
  * Create a new cohort.
@@ -100,7 +83,7 @@ router.patch<{ cohortId: string }>(
     if (updateResult.count === 0) {
       return res.status(404).json({
         code: 404,
-        message: " No cohort found with provided Id.",
+        message: "No cohort found with provided ID.",
       });
     }
 
@@ -122,7 +105,7 @@ router.delete("/:cohortId", async (req, res) => {
   if (deleteResult.count === 0) {
     return res.status(404).json({
       code: 404,
-      message: " No cohort found with provided Id.",
+      message: "No cohort found with provided ID.",
     });
   }
 

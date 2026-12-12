@@ -11,6 +11,23 @@ export type Cohort = {
 };
 
 /**
+ * Turn a database cohort into API's cohort object.
+ */
+export function toCohort(cohort: {
+  id: string;
+  name: string;
+  description: string | null;
+  createdAt: Date;
+}): Cohort {
+  return {
+    id: cohort.id,
+    name: cohort.name,
+    description: cohort.description,
+    createdAt: cohort.createdAt.toISOString(),
+  };
+}
+
+/**
  * The Zod type used to create a cohort, taken in by POST /cohorts
  */
 export const createCohortSchema = z.strictObject({

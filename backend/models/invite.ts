@@ -56,6 +56,6 @@ export const createInviteSchema = z.strictObject({
 });
 
 /**
- * The type used to create an invite, taken in by POST /invites/:inviteCode
+ * The type used to create an invite, taken in by POST /cohorts/:cohortId/invites
  */
 export type CreateInvite = z.infer<typeof createInviteSchema>;
