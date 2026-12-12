@@ -37,4 +37,34 @@ jobs:
 
       - name: Build
         run: pnpm build
-        
+
+  backend:
+    name: Backend Check and Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: ./backend/package.json
+          run_install: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: "pnpm"
+          cache-dependency-path: ./backend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting, lint and types
+        run: pnpm check && pnpm format:check
+
+      - name: Build
+        run: pnpm build

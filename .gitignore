@@ -125,6 +125,9 @@ dist
 # Stores Visual Studio Code versions used for testing Visual Studio Code extensions
 .vscode-test
 
+# IntelliJ
+.idea
+
 # tanstack
 .tanstack
 
@@ -150,3 +153,6 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# MacOS
+.DS_Store
