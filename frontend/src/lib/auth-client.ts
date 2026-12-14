@@ -1,8 +1,18 @@
 import { createAuthClient } from "better-auth/react";
 import { QueryClient, queryOptions } from "@tanstack/react-query";
+import { inferAdditionalFields } from "better-auth/client/plugins";
 
 export const authClient = createAuthClient({
   baseURL: import.meta.env.VITE_PUBLIC_BACKEND_URL,
+  plugins: [
+    inferAdditionalFields({
+      user: {
+        discordId: { type: "string" },
+        discordUsername: { type: "string" },
+        isOnboarded: { type: "boolean" },
+      },
+    }),
+  ],
 });
 
 export async function signOutAndClear(queryClient: QueryClient) {

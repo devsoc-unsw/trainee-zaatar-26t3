@@ -31,8 +31,14 @@ export const auth = betterAuth({
   plugins: [],
   user: {
     additionalFields: {
-      discordId: { type: "string", required: true },
-      discordUsername: { type: "string", required: true },
+      discordId: { type: "string", required: true, input: false },
+      discordUsername: { type: "string", required: true, input: false },
+      isOnboarded: {
+        type: "boolean",
+        required: true,
+        defaultValue: false,
+        input: false,
+      },
     },
   },
   advanced: {

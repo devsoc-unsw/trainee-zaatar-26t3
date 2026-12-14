@@ -15,8 +15,10 @@ export const Route = createFileRoute("/_authed")({
     }
 
     // Check if the user is onboarded
-    const accountOnboarded = true; // TODO: has the user finished account onboarding?
-    if (accountOnboarded !== true && location.pathname !== "/onboarding") {
+    if (
+      !session.user.isOnboarded &&
+      location.pathname !== "/account-onboarding"
+    ) {
       throw redirect({ to: "/account-onboarding" });
     }
   },

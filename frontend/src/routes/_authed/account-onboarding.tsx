@@ -5,5 +5,5 @@ export const Route = createFileRoute("/_authed/account-onboarding")({
 });
 
 function AccountOnboarding() {
-  return <div>Hello "/_authed/onboarding"!</div>;
+  return <div>Hello "/_authed/account-onboarding"!</div>;
 }
