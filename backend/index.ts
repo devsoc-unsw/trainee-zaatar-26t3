@@ -4,6 +4,8 @@ import morgan from "morgan";
 import { auth } from "./lib/auth";
 import { createServer } from "http";
 import userRouter from "./routes/users";
+import cohortRouter from "./routes/cohorts";
+import inviteRouter from "./routes/invites";
 import { toNodeHandler } from "better-auth/node";
 
 // Create Express application, WebSocket server and HTTP server
@@ -28,6 +30,8 @@ app.use(express.json());
 
 // Add routers
 app.use("/users", userRouter);
+app.use("/cohorts", cohortRouter);
+app.use("/invites", inviteRouter);
 
 // Start server
 const port = process.env.PORT || 3000;
