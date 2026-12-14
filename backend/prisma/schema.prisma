@@ -98,19 +98,19 @@ enum CohortRole {
 }
 
 model Cohort {
-  id          String         @id
-  name        String
-  description String?
-  createdAt   DateTime       @default(now()) @map("created_at")
-  updatedAt   DateTime       @updatedAt @map("updated_at")
-  members     CohortMember[]
-  invites     Invite[]
+  id             String                @id
+  name           String
+  description    String?
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+  members        CohortMember[]
+  memberProfiles CohortMemberProfile[]
+  invites        Invite[]
 
   @@map("cohorts")
 }
 
 model CohortMember {
-  id        String               @id
   cohort    Cohort               @relation(fields: [cohortId], references: [id], onDelete: Cascade)
   cohortId  String               @map("cohort_id")
   user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -120,15 +120,16 @@ model CohortMember {
   createdAt DateTime             @default(now()) @map("created_at")
   updatedAt DateTime             @updatedAt @map("updated_at")
 
-  @@unique([cohortId, userId])
+  @@id([cohortId, userId])
   @@index([userId])
   @@map("cohort_members")
 }
 
 model CohortMemberProfile {
-  id        Int          @id @default(autoincrement())
-  member    CohortMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  memberId  String       @unique @map("member_id")
+  member    CohortMember @relation(fields: [cohortId, userId], references: [cohortId, userId], onDelete: Cascade)
+  cohortId  String       @map("cohort_id")
+  cohort    Cohort       @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  userId    String       @map("user_id")
   focus     String
   timeline  String
   ideas     String[]
@@ -136,6 +137,7 @@ model CohortMemberProfile {
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
 
+  @@id([cohortId, userId])
   @@map("cohort_member_profiles")
 }
 

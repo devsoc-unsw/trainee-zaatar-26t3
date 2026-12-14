@@ -88,7 +88,6 @@ router.post("/:inviteCode", async (req, res) => {
   try {
     const member = await prisma.cohortMember.create({
       data: {
-        id: generator.generate().toString(),
         cohortId: invite.cohortId,
         userId,
         role: invite.type,
@@ -102,7 +101,7 @@ router.post("/:inviteCode", async (req, res) => {
 
     res.status(201).json({
       cohortId: member.cohortId,
-      memberId: member.id,
+      userId: member.userId,
       role: member.role,
     });
   } catch (error) {
