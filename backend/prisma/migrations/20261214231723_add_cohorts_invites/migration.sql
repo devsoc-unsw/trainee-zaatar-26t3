@@ -14,20 +14,19 @@ CREATE TABLE "cohorts" (
 
 -- CreateTable
 CREATE TABLE "cohort_members" (
-    "id" TEXT NOT NULL,
     "cohort_id" TEXT NOT NULL,
     "user_id" TEXT NOT NULL,
     "role" "CohortRole" NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
-    CONSTRAINT "cohort_members_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "cohort_members_pkey" PRIMARY KEY ("cohort_id","user_id")
 );
 
 -- CreateTable
 CREATE TABLE "cohort_member_profiles" (
-    "id" SERIAL NOT NULL,
-    "member_id" TEXT NOT NULL,
+    "cohort_id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
     "focus" TEXT NOT NULL,
     "timeline" TEXT NOT NULL,
     "ideas" TEXT[],
@@ -35,7 +34,7 @@ CREATE TABLE "cohort_member_profiles" (
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
-    CONSTRAINT "cohort_member_profiles_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "cohort_member_profiles_pkey" PRIMARY KEY ("cohort_id","user_id")
 );
 
 -- CreateTable
@@ -56,12 +55,6 @@ CREATE TABLE "invites" (
 CREATE INDEX "cohort_members_user_id_idx" ON "cohort_members"("user_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "cohort_members_cohort_id_user_id_key" ON "cohort_members"("cohort_id", "user_id");
-
--- CreateIndex
-CREATE UNIQUE INDEX "cohort_member_profiles_member_id_key" ON "cohort_member_profiles"("member_id");
-
--- CreateIndex
 CREATE INDEX "invites_cohort_id_idx" ON "invites"("cohort_id");
 
 -- AddForeignKey
@@ -71,7 +64,10 @@ ALTER TABLE "cohort_members" ADD CONSTRAINT "cohort_members_cohort_id_fkey" FORE
 ALTER TABLE "cohort_members" ADD CONSTRAINT "cohort_members_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "cohort_member_profiles" ADD CONSTRAINT "cohort_member_profiles_member_id_fkey" FOREIGN KEY ("member_id") REFERENCES "cohort_members"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "cohort_member_profiles" ADD CONSTRAINT "cohort_member_profiles_cohort_id_user_id_fkey" FOREIGN KEY ("cohort_id", "user_id") REFERENCES "cohort_members"("cohort_id", "user_id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "cohort_member_profiles" ADD CONSTRAINT "cohort_member_profiles_cohort_id_fkey" FOREIGN KEY ("cohort_id") REFERENCES "cohorts"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "invites" ADD CONSTRAINT "invites_cohort_id_fkey" FOREIGN KEY ("cohort_id") REFERENCES "cohorts"("id") ON DELETE CASCADE ON UPDATE CASCADE;

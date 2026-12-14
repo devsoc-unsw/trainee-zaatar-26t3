@@ -2,7 +2,6 @@ import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { Prisma } from "../generated/prisma/client";
 import { auth } from "../lib/auth";
-import generator from "../lib/snowflake";
 import { fromNodeHeaders } from "better-auth/node";
 import { InviteDetails } from "../models/invite";
 
@@ -101,7 +100,6 @@ router.post("/:inviteCode", async (req, res) => {
 
     res.status(201).json({
       cohortId: member.cohortId,
-      userId: member.userId,
       role: member.role,
     });
   } catch (error) {
