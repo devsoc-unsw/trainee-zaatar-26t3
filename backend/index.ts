@@ -13,7 +13,7 @@ const server = createServer(app);
 // Use CORS and logging middleware
 app.use(
   cors({
-    origin: ["http://localhost:3001", "https://tangles.app"],
+    origin: ["http://localhost:5173", "https://tangles.app"],
     credentials: true,
     optionsSuccessStatus: 200,
   }),

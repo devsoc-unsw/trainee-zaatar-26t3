@@ -110,10 +110,25 @@ router.post<{ userId: string }>(
 
     // Try creating user profile
     try {
-      const { user, ...profile } = await prisma.userProfile.create({
-        data: { userId, ...userPatch },
-        include: { user: true },
+      const { profile, ...user } = await prisma.user.update({
+        where: { id: userId },
+        data: {
+          isOnboarded: true,
+          profile: {
+            create: { ...userPatch },
+          },
+        },
+        include: { profile: true },
       });
+
+      // profile should never be null since it was just created,
+      // but this helps with type checking
+      if (!profile) {
+        return res.status(500).json({
+          code: 500,
+          message: "Failed to create user profile.",
+        });
+      }
 
       // Build user profile object
       const userProfile: User = {
@@ -135,7 +150,7 @@ router.post<{ userId: string }>(
       // Check if error is a Prisma error
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         // User does not exist
-        if (error.code === "P2003" || error.code === "P2025") {
+        if (error.code === "P2025") {
           return res.status(404).json({
             code: 404,
             message: "No complete user found with provided ID.",
