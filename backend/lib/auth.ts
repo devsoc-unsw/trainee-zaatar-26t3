@@ -7,7 +7,7 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
-  trustedOrigins: ["http://localhost:3001", "https://chattr.maskd.dev"],
+  trustedOrigins: ["http://localhost:5173", "https://chattr.maskd.dev"],
   baseURL: process.env.BETTER_AUTH_URL,
   emailAndPassword: {
     enabled: false,
@@ -33,6 +33,12 @@ export const auth = betterAuth({
     additionalFields: {
       discordId: { type: "string", required: true },
       discordUsername: { type: "string", required: true },
+      isOnboarded: {
+        type: "boolean",
+        required: true,
+        defaultValue: false,
+        input: false,
+      },
     },
   },
   advanced: {
