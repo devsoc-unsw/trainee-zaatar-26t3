@@ -19,7 +19,10 @@ export const Route = createFileRoute("/_authed")({
       !session.user.isOnboarded &&
       location.pathname !== "/account-onboarding"
     ) {
-      throw redirect({ to: "/account-onboarding" });
+      throw redirect({
+        to: "/account-onboarding",
+        search: { redirect: location.href },
+      });
     }
   },
 });
