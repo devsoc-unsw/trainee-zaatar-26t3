@@ -108,14 +108,18 @@ router.post<{ userId: string }>(
     // Get request body
     const userPatch: OnboardUser = req.body;
 
+    // Separate name update from profile creation fields
+    const { name, ...profileData } = userPatch;
+
     // Try creating user profile
     try {
       const { profile, ...user } = await prisma.user.update({
         where: { id: userId },
         data: {
           isOnboarded: true,
+          ...(name && { name }),
           profile: {
-            create: { ...userPatch },
+            create: { ...profileData },
           },
         },
         include: { profile: true },
