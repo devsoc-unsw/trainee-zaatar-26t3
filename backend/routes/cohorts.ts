@@ -11,9 +11,11 @@ import {
 } from "../models/cohort";
 import { CreateInvite, createInviteSchema, toInvite } from "../models/invite";
 import { validateBody } from "../middleware/validate-body";
+import { requireAuth } from "../middleware/require-auth";
 
 // Create router for route group
 const router = Router();
+router.use(requireAuth);
 
 /**
  * Create a new cohort.
