@@ -149,7 +149,7 @@ router.post<{ userId: string }>(
       };
 
       // Return user profile
-      res.status(200).json(userProfile);
+      res.status(201).json(userProfile);
     } catch (error) {
       // Check if error is a Prisma error
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
