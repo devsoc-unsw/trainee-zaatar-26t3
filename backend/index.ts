@@ -6,6 +6,7 @@ import { createServer } from "http";
 import userRouter from "./routes/users";
 import cohortRouter from "./routes/cohorts";
 import inviteRouter from "./routes/invites";
+import preferencesRouter from "./routes/preferences";
 import { toNodeHandler } from "better-auth/node";
 
 // Create Express application, WebSocket server and HTTP server
@@ -32,6 +33,7 @@ app.use(express.json());
 app.use("/users", userRouter);
 app.use("/cohorts", cohortRouter);
 app.use("/invites", inviteRouter);
+app.use("/cohorts/:cohortId/preferences", preferencesRouter);
 
 // Start server
 const port = process.env.PORT || 3000;
