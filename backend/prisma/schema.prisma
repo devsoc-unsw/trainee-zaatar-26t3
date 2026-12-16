@@ -126,16 +126,18 @@ model Cohort {
 }
 
 model CohortMember {
-  cohort    Cohort               @relation(fields: [cohortId], references: [id], onDelete: Cascade)
-  cohortId  String               @map("cohort_id")
-  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String               @map("user_id")
-  role      CohortRole
-  profile   CohortMemberProfile?
-  team      Team?                @relation(fields: [teamId], references: [id], onDelete: SetNull)
-  teamId    String?              @map("teamId")
-  createdAt DateTime             @default(now()) @map("created_at")
-  updatedAt DateTime             @updatedAt @map("updated_at")
+  cohort              Cohort               @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  cohortId            String               @map("cohort_id")
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId              String               @map("user_id")
+  role                CohortRole
+  profile             CohortMemberProfile?
+  team                Team?                @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  teamId              String?              @map("team_id")
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  preferencesMade     Preference[]         @relation("PreferencesMade")
+  preferencesReceived Preference[]         @relation("PreferencesReceived")
 
   @@id([cohortId, userId])
   @@index([userId])
@@ -180,6 +182,43 @@ model Team {
   cohortId String         @map("cohort_id")
   members  CohortMember[]
 
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+  preferences Preference[]
+
+  @@index([cohortId])
+  @@map("teams")
+}
+
+// To distinguish a lead's preferences for co-lead vs trainees
+// Named after phase as team includes trainees picking lead pairs
+enum PreferenceType {
+  colead
+  team
+}
+
+model Preference {
+  type PreferenceType
+  rank Int
+
+  // Who made the pick
+  submitter CohortMember @relation("PreferencesMade", fields: [cohortId, userId], references: [cohortId, userId], onDelete: Cascade)
+  cohortId  String       @map("cohort_id")
+  userId    String       @map("user_id")
+
+  // What they picked
+  pickedMember CohortMember? @relation("PreferencesReceived", fields: [cohortId, pickedUserId], references: [cohortId, userId], onDelete: Cascade)
+  pickedUserId String?       @map("picked_user_id")
+  pickedTeam   Team?         @relation(fields: [pickedTeamId], references: [id], onDelete: Cascade)
+  pickedTeamId String?       @map("picked_team_id")
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@id([cohortId, userId, type, rank])
+  @@unique([cohortId, userId, type, pickedUserId])
+  @@unique([cohortId, userId, type, pickedTeamId])
+  @@index([cohortId, pickedUserId])
+  @@index([pickedTeamId])
+  @@map("preferences")
 }
