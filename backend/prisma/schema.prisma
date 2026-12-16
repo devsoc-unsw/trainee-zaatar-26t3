@@ -120,6 +120,7 @@ model Cohort {
   members        CohortMember[]
   memberProfiles CohortMemberProfile[]
   invites        Invite[]
+  teams          Team[]
 
   @@map("cohorts")
 }
@@ -131,6 +132,8 @@ model CohortMember {
   userId    String               @map("user_id")
   role      CohortRole
   profile   CohortMemberProfile?
+  team      Team?                @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  teamId    String?              @map("teamId")
   createdAt DateTime             @default(now()) @map("created_at")
   updatedAt DateTime             @updatedAt @map("updated_at")
 
@@ -168,4 +171,15 @@ model Invite {
 
   @@index([cohortId])
   @@map("invites")
+}
+
+model Team {
+  id       String         @id
+  name     String?
+  cohort   Cohort         @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  cohortId String         @map("cohort_id")
+  members  CohortMember[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 }
