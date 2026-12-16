@@ -387,7 +387,7 @@ router.put<{ cohortId: string }>(
 );
 
 /**
- * Check that the cohort has passed a phase.
+ * Check that the cohort has reached or passed a phase.
  */
 async function hasReachedPhase(
   cohortId: string,
@@ -475,7 +475,7 @@ router.get<{ cohortId: string }>("/coleads/results", async (req, res) => {
 /**
  * Fetch the team results once released.
  */
-router.get<{ cohortId: string }>("/coleads/results", async (req, res) => {
+router.get<{ cohortId: string }>("/teams/results", async (req, res) => {
   const cohortId = req.params.cohortId;
   const userId = req.authUser!.id;
 
