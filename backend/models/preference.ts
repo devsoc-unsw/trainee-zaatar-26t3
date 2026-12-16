@@ -18,3 +18,22 @@ export const preferencesSchema = z.strictObject({
  * The type used to get a preference list, taken in by POST/PUT /cohorts/:cohortId/preferences/coleads and /preferences/teams
  */
 export type Preferences = z.infer<typeof preferencesSchema>;
+
+/**
+ * The type used to represent a member in the matching results
+ */
+export type ResultMember = {
+  id: string;
+  name: string;
+  discordUsername: string;
+};
+
+/**
+ * The type used to represent a team in the matching results
+ */
+export type TeamResult = {
+  id: string;
+  name: string | null;
+  leads: ResultMember[];
+  trainees: ResultMember[];
+};

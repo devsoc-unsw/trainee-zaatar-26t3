@@ -1,7 +1,16 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
-import { Preferences, preferencesSchema } from "../models/preference";
-import { PreferenceType, CohortRole } from "../generated/prisma/enums";
+import {
+  Preferences,
+  preferencesSchema,
+  ResultMember,
+  TeamResult,
+} from "../models/preference";
+import {
+  PreferenceType,
+  CohortRole,
+  CohortPhase,
+} from "../generated/prisma/enums";
 import { requireAuth } from "../middleware/require-auth";
 import { validateBody } from "../middleware/validate-body";
 
@@ -9,10 +18,12 @@ import { validateBody } from "../middleware/validate-body";
 const router = Router({ mergeParams: true });
 router.use(requireAuth);
 
+const PHASE_ORDER = Object.values(CohortPhase);
+
 type CheckError = { status: number; message: string };
 
 /**
- * Find caller in a cohort
+ * Find caller in a cohort.
  */
 function findCaller(cohortId: string, userId: string) {
   return prisma.cohortMember.findUnique({
@@ -21,7 +32,7 @@ function findCaller(cohortId: string, userId: string) {
 }
 
 /**
- * Get a member's preferences, in rank order
+ * Get a member's preferences, in rank order.
  */
 async function getPreferences(
   cohortId: string,
@@ -39,7 +50,7 @@ async function getPreferences(
 }
 
 /**
- * Replace a member's preference list of one type (co-lead or team)
+ * Replace a member's preference list of one type (co-lead or team).
  */
 async function replacePreferences(
   cohortId: string,
@@ -72,7 +83,7 @@ async function replacePreferences(
 }
 
 /**
- * Check the caller is a lead
+ * Check the caller is a lead.
  */
 async function checkLead(
   cohortId: string,
@@ -98,7 +109,7 @@ async function checkLead(
 }
 
 /**
- * Check the lead may submit these co-lead preferences
+ * Check the lead may submit these co-lead preferences.
  */
 async function checkColeadPicks(
   cohortId: string,
@@ -142,7 +153,7 @@ async function checkColeadPicks(
 }
 
 /**
- * Check the caller may submit these team preferences
+ * Check the caller may submit these team preferences.
  */
 async function checkTeamPicks(
   cohortId: string,
@@ -186,7 +197,7 @@ async function checkTeamPicks(
 }
 
 /**
- * Create a lead's co-lead preferences
+ * Create a lead's co-lead preferences.
  */
 router.post<{ cohortId: string }>(
   "/coleads",
@@ -225,7 +236,7 @@ router.post<{ cohortId: string }>(
 );
 
 /**
- * Create a member's team preferences
+ * Create a member's team preferences.
  */
 router.post<{ cohortId: string }>(
   "/teams",
@@ -273,7 +284,7 @@ router.post<{ cohortId: string }>(
 );
 
 /**
- * Fetch a lead's co-lead preferences, in rank order
+ * Fetch a lead's co-lead preferences, in rank order.
  */
 router.get<{ cohortId: string }>("/coleads", async (req, res) => {
   const cohortId = req.params.cohortId;
@@ -290,7 +301,7 @@ router.get<{ cohortId: string }>("/coleads", async (req, res) => {
 });
 
 /**
- * Fetch a member's team preferences, in rank order
+ * Fetch a member's team preferences, in rank order.
  */
 router.get<{ cohortId: string }>("/teams", async (req, res) => {
   const cohortId = req.params.cohortId;
@@ -309,7 +320,7 @@ router.get<{ cohortId: string }>("/teams", async (req, res) => {
 });
 
 /**
- * Replace a lead's co-lead preferences
+ * Replace a lead's co-lead preferences.
  */
 router.put<{ cohortId: string }>(
   "/coleads",
@@ -339,7 +350,7 @@ router.put<{ cohortId: string }>(
 );
 
 /**
- * Replace a member's team preferences
+ * Replace a member's team preferences.
  */
 router.put<{ cohortId: string }>(
   "/teams",
@@ -374,5 +385,121 @@ router.put<{ cohortId: string }>(
     res.sendStatus(204);
   },
 );
+
+/**
+ * Check that the cohort has passed a phase.
+ */
+async function hasReachedPhase(
+  cohortId: string,
+  target: CohortPhase,
+): Promise<boolean> {
+  const cohort = await prisma.cohort.findUnique({
+    where: { id: cohortId },
+    select: { phase: true },
+  });
+
+  if (!cohort) {
+    return false;
+  }
+
+  return PHASE_ORDER.indexOf(cohort.phase) >= PHASE_ORDER.indexOf(target);
+}
+
+/**
+ * Turn a database member into how it's shown in results.
+ */
+function toResultMember(member: {
+  userId: string;
+  user: { name: string; discordUsername: string };
+}): ResultMember {
+  return {
+    id: member.userId,
+    name: member.user.name,
+    discordUsername: member.user.discordUsername,
+  };
+}
+
+/**
+ * Get team results with leads, and trainees if asked.
+ * The separation is so GET /cohorts/:cohortId/preferences/coleads/results still works as intended
+ * after teams include trainees, albeit there isn't currently a use for that yet, but its cheap to have.
+ */
+async function getTeamResults(
+  cohortId: string,
+  includeTrainees: boolean,
+): Promise<TeamResult[]> {
+  const teams = await prisma.team.findMany({
+    where: { cohortId },
+    include: { members: { include: { user: true } } },
+    orderBy: { createdAt: "asc" },
+  });
+
+  return teams.map((team) => {
+    const leads = team.members.filter((member) => member.role === "lead");
+    const trainees = team.members.filter((member) => member.role === "trainee");
+
+    return {
+      id: team.id,
+      name: team.name,
+      leads: leads.map(toResultMember),
+      trainees: includeTrainees ? trainees.map(toResultMember) : [],
+    };
+  });
+}
+
+/**
+ * Fetch the co-lead results once released.
+ */
+router.get<{ cohortId: string }>("/coleads/results", async (req, res) => {
+  const cohortId = req.params.cohortId;
+  const userId = req.authUser!.id;
+
+  const caller = await findCaller(cohortId, userId);
+  if (!caller) {
+    return res.status(403).json({
+      code: 403,
+      message: "You are not a member of this cohort.",
+    });
+  }
+
+  if (!(await hasReachedPhase(cohortId, "LEADS_RELEASED"))) {
+    return res.status(403).json({
+      code: 403,
+      message: "Co-lead pairs have not been released yet.",
+    });
+  }
+
+  res.status(200).json(await getTeamResults(cohortId, false));
+});
+
+/**
+ * Fetch the team results once released.
+ */
+router.get<{ cohortId: string }>("/coleads/results", async (req, res) => {
+  const cohortId = req.params.cohortId;
+  const userId = req.authUser!.id;
+
+  const caller = await findCaller(cohortId, userId);
+  if (!caller) {
+    return res.status(403).json({
+      code: 403,
+      message: "You are not a member of this cohort.",
+    });
+  }
+
+  let releasePhase: CohortPhase = "TEAMS_RELEASED";
+  if (caller.role === "lead") {
+    releasePhase = "TEAMS_RELEASED_LEADS";
+  }
+
+  if (!(await hasReachedPhase(cohortId, releasePhase))) {
+    return res.status(403).json({
+      code: 403,
+      message: "Teams have not been released yet.",
+    });
+  }
+
+  res.status(200).json(await getTeamResults(cohortId, true));
+});
 
 export default router;
