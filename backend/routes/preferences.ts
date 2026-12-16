@@ -50,7 +50,7 @@ async function getPreferences(
 }
 
 /**
- * Replace a member's preference list of one type (co-lead or team).
+ * Replace a member's preference list of one type, either co-lead or team.
  */
 async function replacePreferences(
   cohortId: string,
@@ -422,7 +422,8 @@ function toResultMember(member: {
 /**
  * Get team results with leads, and trainees if asked.
  * The separation is so GET /cohorts/:cohortId/preferences/coleads/results still works as intended
- * after teams include trainees, albeit there isn't currently a use for that yet, but its cheap to have.
+ * after teams include trainees, albeit there isn't currently a use for that 
+ * (perhaps a future "co-leads" page after teams are released), but its cheap to have.
  */
 async function getTeamResults(
   cohortId: string,
