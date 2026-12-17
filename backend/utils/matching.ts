@@ -32,8 +32,8 @@
  * Team (like hospitals and residency, guaranteed stable)
  * > Trainees pitch to teams in rank order, and teams keeps best-ranked
  * trainees up to capcity.
- * > A team's rank of a trainee is sum of the leads' rank for them in their
- * completed list. Ties go to id
+ * > A team's rank of a trainee is sum of the individual leads' rank for them in
+ * their completed list. Ties go to id
  * > The algo will satisfy trainee picks team that didn't pick them, over a
  * team that picked a trainee who didn't pick them.
  *
@@ -59,35 +59,53 @@
 
 const UNRANKED = 999;
 
-// replace with enums for focus and timeline when decided
-type Answers = { focus: string[], timeline: string[]}
+// Replace with enums for focus and timeline when decided
+type Answers = { focus: string | null, timeline: string | null};
 
 type RankedPicks = { [memberId: string]: string[] };
 type Member = { id: string; answers: Answers };
 type Team = { id: string; leadIds: string[] };
 type AnswersById = { [memberId: string]: Answers };
 
-/**
- * Find tier element (for people that are unranked)
- * tier = 0 if all multi-choice are answered the same
- */
-function tier(a: Answers, b: Answers): number {
+// Safeguard if a member is missing from answersById, shouldn't happen as all
+// cohortMembers have cohort profile but to elegantly deal with bugs in wrapper.
+const EMPTY_ANSWERS: Answers = { focus: null, timeline: null };
 
-    throw new Error("not implemented");
+/**
+ * Find how many multi-choice questions are not answered the same
+ * (for people that are unranked).
+ * mismatch = 0 if all multi-choice are answered the same
+ */
+function answerMismatch(a: Answers, b: Answers): number {
+    let mismatch = 2;
+    if (a.focus !== null && a.focus === b.focus) {
+        mismatch--;
+    }
+    if (a.timeline !== null && a.timeline === b.timeline) {
+        mismatch--;
+    }
+    return mismatch;
 }
 
 /**
  * Score member (leads choosing co-leads or trainees)
- * Use rank, if none then use const + tier
+ * Use rank, if none then use const + mismatch
  */
-function memberRank(picks: string[], pickedId: string, tier: number): number {
+function memberRank(picks: string[], pickedId: string, mismatch: number): number {
     // if ranked then return it
-    // else return unranked + tier
-    throw new Error("not implemented");
+    const position = picks.indexOf(pickedId);
+    if (position !== -1) {
+        return 1 + position; // as ranks start at 1
+    }
+    // else return unranked + mismatch
+    return UNRANKED + mismatch;
 }
 
 /**
- * Score of teams, by trainee's rank
+ * A team's score for trainee being the sum of its leads' ranks for them 
+ * (lower = more preferred). 
+ * Sums the mismatches which may resolve in duplicates but that's fine
+ * in terms of comparison.
  */
 function teamRank(
   team: Team,
@@ -95,7 +113,12 @@ function teamRank(
   leadPicks: RankedPicks,
   answersById: AnswersById,
 ): number {
-  throw new Error("not implemented");
+    let total = 0;
+    for (const leadId of team.leadIds) {
+        const mismatch = answerMismatch(answersById[leadId] ?? EMPTY_ANSWERS, trainee.answers);
+        total += memberRank(leadPicks[leadId] ?? [], trainee.id, mismatch);
+    }
+    return total;
 }
 
 /** co-lead pairing
@@ -105,8 +128,8 @@ export function pairLeads(leads: Member[], coleadPicks: RankedPicks): string[][]
     // if leads.length < 2 return error
     // pair = []
     // for two different leads A and B
-        // rank AB = memberRank(colead picks by A, B, tier(A,B))
-        // rank BA = memberRank(colead picks by B, A, tier(B,A))
+        // rank AB = memberRank(colead picks by A, B, AnswersMismatch(A,B))
+        // rank BA = memberRank(colead picks by B, A, AnswersMismatch(B,A))
         // pairs.push({A,B, score: rankAB + rankBA, best: min(rankAB, rankBA)})
     // sort pairs by score then best then id
 
@@ -127,7 +150,7 @@ export function pairLeads(leads: Member[], coleadPicks: RankedPicks): string[][]
 }
 
 /**
- * Order a trainee pitches in: ranked teams, then the rest by tier then id
+ * Order a trainee pitches in: ranked teams, then the rest by mistmatch then id
  */
 function proposalList(
   trainee: Member,
@@ -136,7 +159,7 @@ function proposalList(
   answersById: AnswersById,
 ): string[] {
   // ranked = trainee's ranked picks (only valid team ids)
-  // rest = all other teams sorted by tier (against union of leads' answers) then id
+  // rest = all other teams sorted by mismatch (against sum of leads' answers) then id
   // return ranked, then rest
   throw new Error("not implemented");
 }
