@@ -69,7 +69,7 @@ export type AnswersById = { [memberId: string]: Answers };
 type Pair = { a: Member; b: Member; score: number; best: number };
 type TeamAssignments = { [teamId: string]: string[] };
 
-// So callers can return a 422 for bad cohort data, while unexpected errors stay 500
+// So callers can return a 409 for bad cohort data, while unexpected errors stay 500
 export class MatchingError extends Error {}
 
 // Safeguard if a member is missing from answersById, shouldn't happen as all
