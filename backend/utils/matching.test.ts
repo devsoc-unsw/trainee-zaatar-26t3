@@ -158,3 +158,12 @@ test("trainee assignment doesn't depend on input order", () => {
   );
   assert.deepEqual(backwards, forwards);
 });
+
+test("fewer than 2 leads can't be paired", () => {
+  // one lead has no one to pair with
+  assert.throws(() => pairLeads([member("A")], {}));
+});
+
+test("trainees can't be assigned without teams", () => {
+  assert.throws(() => assignTrainees([], [member("t1")], {}, {}, {}));
+});
