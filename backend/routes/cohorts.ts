@@ -13,6 +13,8 @@ import { CreateInvite, createInviteSchema, toInvite } from "../models/invite";
 import { validateBody } from "../middleware/validate-body";
 import { requireAuth } from "../middleware/require-auth";
 import { getNextPhase } from "../utils/phases";
+import { runCoLeadMatching, runTeamMatching } from "../utils/runMatching";
+import { MatchingError } from "../utils/matching";
 
 // Create router for route group
 const router = Router();
@@ -198,6 +200,23 @@ router.post("/:cohortId/phases/next", async (req, res) => {
       code: 409,
       message: "This cohort is already on its final phase.",
     });
+  }
+
+  // When the admin clicks on next phase when current phase is
+  // LEADS_OPEN or TEAMS_OPEN, run the algorithm before moving the phase,
+  // so a failed run leaves the cohort where it was.
+  // e.g. if the algo can't run due to having only one lead, phase stays at LEADS_OPEN
+  try {
+    if (nextPhase === "LEADS_CLOSED") {
+      await runCoLeadMatching(cohortId);
+    } else if (nextPhase === "TEAMS_CLOSE") {
+      await runTeamMatching(cohortId);
+    }
+  } catch (error) {
+    if (error instanceof MatchingError) {
+      return res.status(409).json({ code: 409, message: error.message });
+    }
+    throw error;
   }
 
   // Update cohort phase
