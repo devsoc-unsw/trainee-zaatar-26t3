@@ -169,7 +169,7 @@ export function pairLeads(
     }
   }
 
-  // sort pairs by score then best then id
+  // Sort pairs by score then best then id
   pairs.sort((x, y) => {
     if (x.score !== y.score) {
       return x.score - y.score;
@@ -347,6 +347,55 @@ export function assignTrainees(
   }
 
   const free = [...trainees].sort((x, y) => x.id.localeCompare(y.id));
+
+  // Keep going until every trainee is held by a team
+  while (free.length > 0) {
+    // Take the first unplaced trainee and their next team to pitch to
+    const trainee = free.shift()!;
+    const teamId = pitchLists[trainee.id][nextIndex[trainee.id]];
+    nextIndex[trainee.id]++;
+    const team = teamsById[teamId];
+
+    // Team has room: accept (for now, they can still be bumped later)
+    if (held[teamId].length < capacity[teamId]) {
+      held[teamId].push(trainee.id);
+      continue;
+    }
+
+    // Team takes no trainees at all (capacity 0): turn down
+    if (capacity[teamId] === 0) {
+      free.push(trainee);
+      continue;
+    }
+
+    // Team is full: is trainee a less wanted than trainee b? (higher score, then bigger id)
+    const isWorse = (aId: string, bId: string): boolean => {
+      const aScore = teamRank(team, traineesById[aId], leadPicks, answersById);
+      const bScore = teamRank(team, traineesById[bId], leadPicks, answersById);
+      if (aScore !== bScore) {
+        return aScore > bScore;
+      }
+      return aId.localeCompare(bId) > 0;
+    };
+
+    // Find the team's least-wanted held trainee
+    let worstId = held[teamId][0];
+    for (const heldId of held[teamId]) {
+      if (isWorse(heldId, worstId)) {
+        worstId = heldId;
+      }
+    }
+
+    if (isWorse(worstId, trainee.id)) {
+      // New trainee is wanted more: swap them in, the bumped one pitches again
+      held[teamId] = held[teamId].filter((id) => id !== worstId);
+      held[teamId].push(trainee.id);
+      free.push(traineesById[worstId]);
+    } else {
+      // Turned down: try their next team
+      free.push(trainee);
+    }
+  }
 
   return held;
 }
