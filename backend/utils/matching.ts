@@ -14,8 +14,8 @@
  * 
  * Completing lists
  * > after a cohort member's ranked picks, everyone else of a valid role is
- * ranked by compatibility from which multi-select they answered for cohort profile.
- * >> e.g. 999 + 0(all multi-select match, rmb lower score = more preferenced)
+ * ranked by compatibility from which multi-choice they answered for cohort profile.
+ * >> e.g. 999 + 0(all multi-choice match, rmb lower score = more preferenced)
  * >> trainees compare with the union of leads' answers
  * > tie-break with ids
  *
@@ -57,10 +57,121 @@
  * will probably be guarded.
  */
 
-/** co-lead pairing
- * 
+const UNRANKED = 999;
+
+// replace with enums for focus and timeline when decided
+type Answers = { focus: string[], timeline: string[]}
+
+type RankedPicks = { [memberId: string]: string[] };
+type Member = { id: string; answers: Answers };
+type Team = { id: string; leadIds: string[] };
+type AnswersById = { [memberId: string]: Answers };
+
+/**
+ * Find tier element (for people that are unranked)
+ * tier = 0 if all multi-choice are answered the same
  */
+function tier(a: Answers, b: Answers): number {
+
+    throw new Error("not implemented");
+}
+
+/**
+ * Score member (leads choosing co-leads or trainees)
+ * Use rank, if none then use const + tier
+ */
+function memberRank(picks: string[], pickedId: string, tier: number): number {
+    // if ranked then return it
+    // else return unranked + tier
+    throw new Error("not implemented");
+}
+
+/**
+ * Score of teams, by trainee's rank
+ */
+function teamRank(
+  team: Team,
+  trainee: Member,
+  leadPicks: RankedPicks,
+  answersById: AnswersById,
+): number {
+  throw new Error("not implemented");
+}
+
+/** co-lead pairing
+ * edge case  of < 2 leads
+ */
+export function pairLeads(leads: Member[], coleadPicks: RankedPicks): string[][] {
+    // if leads.length < 2 return error
+    // pair = []
+    // for two different leads A and B
+        // rank AB = memberRank(colead picks by A, B, tier(A,B))
+        // rank BA = memberRank(colead picks by B, A, tier(B,A))
+        // pairs.push({A,B, score: rankAB + rankBA, best: min(rankAB, rankBA)})
+    // sort pairs by score then best then id
+
+    // paired = empty set
+    // teams = []
+    // for each pair in pairs
+        // if A not in paired and B not in paired
+            // teams.push([A,B])
+            // add A, B to paired
+
+    // leftover = lead not in pair (only exists if total is odd)
+    // if leftover exists
+        // for each team, trioScore = sum of rankOf(members) + rankof(members)
+        // add leftover to team with lowest trioscore
+
+    // return teams
+    throw new Error("not implemented");
+}
+
+/**
+ * Order a trainee pitches in: ranked teams, then the rest by tier then id
+ */
+function proposalList(
+  trainee: Member,
+  teams: Team[],
+  traineePicks: RankedPicks,
+  answersById: AnswersById,
+): string[] {
+  // ranked = trainee's ranked picks (only valid team ids)
+  // rest = all other teams sorted by tier (against union of leads' answers) then id
+  // return ranked, then rest
+  throw new Error("not implemented");
+}
 
 /** teams pairing, gale shapley algo
  * 
  */
+export function assignTrainees(
+  teams: Team[],
+  trainees: Member[],
+  leadPicks: RankedPicks,
+  traineePicks: RankedPicks,
+  answersById: AnswersById,
+): { [teamId: string]: string[] } {
+  // fixed capacity of base and extra
+  // held = empty list for each team
+  // nextIndex = 0 for each trainee
+  // free = queue of all trainees by id
+
+  //while free not empty:
+    //T = take from free
+    //list = proposalList(T)
+    //team = list[nextIndex[T]]
+    //nextIndex[T] += 1
+  //
+  //if held[team].length < capacity[team]:
+    //add T to held[team]
+  //else:
+    //worst = trainee in held[team] with highest teamRank (tie --> bigger id)
+  //if teamRank(team, T) < teamRank(team, worst):   tie--> smaller id wins
+    //replace worst with T
+    // put worst back in free
+  //else:
+    // put T back in free
+
+  // return held
+    throw new Error("not implemented");
+}
