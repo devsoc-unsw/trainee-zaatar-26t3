@@ -148,12 +148,15 @@ export function pairLeads(
     throw new Error("Need at least 2 leads to form co-lead groups.");
   }
 
+  // sort by id first so the input order never changes the result
+  const sortedLeads = [...leads].sort((x, y) => x.id.localeCompare(y.id));
+
   let pairs: Pair[] = [];
   // for two different leads A and B
-  for (let i = 0; i < leads.length; i++) {
-    for (let j = i + 1; j < leads.length; j++) {
-      const a = leads[i];
-      const b = leads[j];
+  for (let i = 0; i < sortedLeads.length; i++) {
+    for (let j = i + 1; j < sortedLeads.length; j++) {
+      const a = sortedLeads[i];
+      const b = sortedLeads[j];
 
       const mismatch = answersMismatch(a.answers, [b.answers]);
       // rank AB = memberRank(colead picks by A, B, AnswersMismatch(A,B))
