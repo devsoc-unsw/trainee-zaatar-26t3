@@ -66,6 +66,7 @@ type RankedPicks = { [memberId: string]: string[] };
 type Member = { id: string; answers: Answers };
 type Team = { id: string; leadIds: string[] };
 type AnswersById = { [memberId: string]: Answers };
+type Pair = { a: Member; b: Member; score: number; best: number };
 
 // Safeguard if a member is missing from answersById, shouldn't happen as all
 // cohortMembers have cohort profile but to elegantly deal with bugs in wrapper.
@@ -76,7 +77,7 @@ const EMPTY_ANSWERS: Answers = { focus: null, timeline: null };
  * (for people that are unranked).
  * mismatch = 0 if all multi-choice are answered the same
  */
-function answerMismatch(a: Answers, b: Answers): number {
+function answersMismatch(a: Answers, b: Answers): number {
     let mismatch = 2;
     if (a.focus !== null && a.focus === b.focus) {
         mismatch--;
@@ -115,7 +116,7 @@ function teamRank(
 ): number {
     let total = 0;
     for (const leadId of team.leadIds) {
-        const mismatch = answerMismatch(answersById[leadId] ?? EMPTY_ANSWERS, trainee.answers);
+        const mismatch = answersMismatch(answersById[leadId] ?? EMPTY_ANSWERS, trainee.answers);
         total += memberRank(leadPicks[leadId] ?? [], trainee.id, mismatch);
     }
     return total;
@@ -126,27 +127,88 @@ function teamRank(
  */
 export function pairLeads(leads: Member[], coleadPicks: RankedPicks): string[][] {
     // if leads.length < 2 return error
-    // pair = []
+    if (leads.length < 2) {
+        throw new Error("Need at least 2 leads to form co-lead groups.")
+    }
+
+    let pairs: Pair[] = [];
     // for two different leads A and B
-        // rank AB = memberRank(colead picks by A, B, AnswersMismatch(A,B))
-        // rank BA = memberRank(colead picks by B, A, AnswersMismatch(B,A))
-        // pairs.push({A,B, score: rankAB + rankBA, best: min(rankAB, rankBA)})
+    for (let i = 0; i < leads.length; i++) {
+        for (let j = i + 1; j < leads.length; j++) {
+            const a = leads[i];
+            const b = leads[j];
+
+            const mismatch = answersMismatch(a.answers,b.answers)
+            // rank AB = memberRank(colead picks by A, B, AnswersMismatch(A,B))
+            const rankAB = memberRank(coleadPicks[a.id] ?? [], b.id, mismatch);
+            // rank BA = memberRank(colead picks by B, A, AnswersMismatch(B,A))
+            const rankBA = memberRank(coleadPicks[b.id] ?? [], a.id, mismatch);
+            // pairs.push({A,B, score: rankAB + rankBA, best: min(rankAB, rankBA)})
+            const score = rankAB + rankBA;
+            // When the sum is the same e.g. 4, pick one of best rank 
+            // E.g. rankAB = 1, rankBA = 3. rankCD = 2, rankDC = 2. Then pair AB.
+            const best = Math.min(rankAB, rankBA);
+            pairs.push({a, b, score, best});
+        }
+    }
+
     // sort pairs by score then best then id
+    pairs.sort((x,y) => {
+        if (x.score !== y.score) {
+            return x.score - y.score
+        }
+        if (x.best !== y.best) {
+            return x.best - y.best
+        }
+        // two pairs can share a person
+        if (x.a.id !== y.a.id) {
+            return x.a.id.localeCompare(y.a.id);
+        }
+        return x.b.id.localeCompare(y.b.id);
+    })
 
     // paired = empty set
+    const paired: string[] = [];
     // teams = []
+    const teams: string[][] = [];
     // for each pair in pairs
+    for (const pair of pairs) {
         // if A not in paired and B not in paired
+        if (!(paired.includes(pair.a.id) || paired.includes(pair.b.id))) {
             // teams.push([A,B])
+            teams.push([pair.a.id,pair.b.id]);
             // add A, B to paired
+            paired.push(pair.a.id);
+            paired.push(pair.b.id);
+        }
+    }
 
-    // leftover = lead not in pair (only exists if total is odd)
+    // leftover = lead not in pair (only exists if total is odd, only one)
+    const leftover = leads.find((lead) => !paired.includes(lead.id));
     // if leftover exists
+    if (leftover) {
+        let bestIndex = 0;
+        let bestScore = Infinity; // remember lower the more preferences
         // for each team, trioScore = sum of rankOf(members) + rankof(members)
+        for (let t = 0; t < teams.length; t++) {
+            let trioScore = 0;
+            for (const memberId of teams[t]) {
+                const member = leads.find((lead) => lead.id === memberId)!;
+                const mismatch = answersMismatch(leftover.answers, member.answers);
+                trioScore += memberRank(coleadPicks[leftover.id] ?? [], member.id, mismatch);
+                 trioScore += memberRank(coleadPicks[member.id] ?? [], leftover.id, mismatch);
+            }
+            if (trioScore < bestScore) {
+                bestScore = trioScore;
+                bestIndex = t;
+            }
+        }
         // add leftover to team with lowest trioscore
+        teams[bestIndex].push(leftover.id);
+    }
 
     // return teams
-    throw new Error("not implemented");
+    return teams;
 }
 
 /**
