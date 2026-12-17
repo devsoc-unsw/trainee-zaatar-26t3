@@ -62,12 +62,15 @@ const UNRANKED = 999;
 // Replace with enums for focus and timeline when decided
 type Answers = { focus: string | null; timeline: string | null };
 
-type RankedPicks = { [memberId: string]: string[] };
-type Member = { id: string; answers: Answers };
-type Team = { id: string; leadIds: string[] };
-type AnswersById = { [memberId: string]: Answers };
+export type RankedPicks = { [memberId: string]: string[] };
+export type Member = { id: string; answers: Answers };
+export type Team = { id: string; leadIds: string[] };
+export type AnswersById = { [memberId: string]: Answers };
 type Pair = { a: Member; b: Member; score: number; best: number };
 type TeamAssignments = { [teamId: string]: string[] };
+
+// So callers can return a 422 for bad cohort data, while unexpected errors stay 500
+export class MatchingError extends Error {}
 
 // Safeguard if a member is missing from answersById, shouldn't happen as all
 // cohortMembers have cohort profile but to elegantly deal with bugs in wrapper.
@@ -145,7 +148,7 @@ export function pairLeads(
 ): string[][] {
   // if leads.length < 2 return error
   if (leads.length < 2) {
-    throw new Error("Need at least 2 leads to form co-lead groups.");
+    throw new MatchingError("Need at least 2 leads to form co-lead groups.");
   }
 
   // sort by id first so the input order never changes the result
@@ -283,7 +286,7 @@ export function assignTrainees(
   answersById: AnswersById,
 ): TeamAssignments {
   if (teams.length === 0) {
-    throw new Error("Need at least one team to assign trainees.");
+    throw new MatchingError("Need at least one team to assign trainees.");
   }
   // Team sizes, every team gets base number of trainees by default
   const base = Math.floor(trainees.length / teams.length);
