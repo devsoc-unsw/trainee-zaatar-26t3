@@ -77,12 +77,12 @@ const EMPTY_ANSWERS: Answers = { focus: null, timeline: null };
  * (for people that are unranked).
  * mismatch = 0 if all multi-choice are answered the same
  */
-function answersMismatch(a: Answers, b: Answers): number {
+function answersMismatch(member: Answers, others: Answers[]): number {
     let mismatch = 2;
-    if (a.focus !== null && a.focus === b.focus) {
+    if (member.focus !== null && others.some((other) => other.focus === member.focus)) {
         mismatch--;
     }
-    if (a.timeline !== null && a.timeline === b.timeline) {
+    if (member.timeline !== null && others.some((other) => other.timeline === member.timeline)) {
         mismatch--;
     }
     return mismatch;
@@ -105,6 +105,7 @@ function memberRank(picks: string[], pickedId: string, mismatch: number): number
 /**
  * A team's score for trainee being the sum of its leads' ranks for them 
  * (lower = more preferred). 
+ * Used by the team to decide which trainee is more preferred.
  * Sums the mismatches which may resolve in duplicates but that's fine
  * in terms of comparison.
  */
@@ -116,7 +117,7 @@ function teamRank(
 ): number {
     let total = 0;
     for (const leadId of team.leadIds) {
-        const mismatch = answersMismatch(answersById[leadId] ?? EMPTY_ANSWERS, trainee.answers);
+        const mismatch = answersMismatch(answersById[leadId] ?? EMPTY_ANSWERS, [trainee.answers]);
         total += memberRank(leadPicks[leadId] ?? [], trainee.id, mismatch);
     }
     return total;
@@ -138,7 +139,7 @@ export function pairLeads(leads: Member[], coleadPicks: RankedPicks): string[][]
             const a = leads[i];
             const b = leads[j];
 
-            const mismatch = answersMismatch(a.answers,b.answers)
+            const mismatch = answersMismatch(a.answers,[b.answers])
             // rank AB = memberRank(colead picks by A, B, AnswersMismatch(A,B))
             const rankAB = memberRank(coleadPicks[a.id] ?? [], b.id, mismatch);
             // rank BA = memberRank(colead picks by B, A, AnswersMismatch(B,A))
@@ -194,7 +195,7 @@ export function pairLeads(leads: Member[], coleadPicks: RankedPicks): string[][]
             let trioScore = 0;
             for (const memberId of teams[t]) {
                 const member = leads.find((lead) => lead.id === memberId)!;
-                const mismatch = answersMismatch(leftover.answers, member.answers);
+                const mismatch = answersMismatch(leftover.answers, [member.answers]);
                 trioScore += memberRank(coleadPicks[leftover.id] ?? [], member.id, mismatch);
                  trioScore += memberRank(coleadPicks[member.id] ?? [], leftover.id, mismatch);
             }
@@ -212,18 +213,34 @@ export function pairLeads(leads: Member[], coleadPicks: RankedPicks): string[][]
 }
 
 /**
- * Order a trainee pitches in: ranked teams, then the rest by mistmatch then id
+ * Order a trainee pitches by rank, then the rest by mistmatch then id.
+ * Used by a trainee to determine which team to pitch to next
  */
-function proposalList(
+function pitchList(
   trainee: Member,
   teams: Team[],
   traineePicks: RankedPicks,
   answersById: AnswersById,
 ): string[] {
+  const scored: { teamId: string; score: number }[] = [];
   // ranked = trainee's ranked picks (only valid team ids)
-  // rest = all other teams sorted by mismatch (against sum of leads' answers) then id
-  // return ranked, then rest
-  throw new Error("not implemented");
+  // compare traineePicks vs teams (mutual score)
+  for (const team of teams) {
+    const leadAnswers = team.leadIds.map((leadId) => answersById[leadId] ?? EMPTY_ANSWERS);
+    const mismatch = answersMismatch(trainee.answers, leadAnswers);
+    const score = memberRank(traineePicks[trainee.id] ?? [], team.id, mismatch);
+    scored.push({ teamId: team.id, score });
+  }
+  // ranked teams, then unranked by mismatch, then id
+  scored.sort((x, y) => {
+    if (x.score !== y.score) {
+      return x.score - y.score;
+    }
+    return x.teamId.localeCompare(y.teamId);
+  });
+
+  // turn sorted array into just their ids
+  return scored.map((entry) => entry.teamId)
 }
 
 /** teams pairing, gale shapley algo
@@ -243,7 +260,7 @@ export function assignTrainees(
 
   //while free not empty:
     //T = take from free
-    //list = proposalList(T)
+    //list = pitchList(T)
     //team = list[nextIndex[T]]
     //nextIndex[T] += 1
   //
