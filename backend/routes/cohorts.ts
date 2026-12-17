@@ -202,14 +202,18 @@ router.post("/:cohortId/phases/next", async (req, res) => {
     });
   }
 
-  // When the admin clicks on next phase when current phase is
-  // LEADS_OPEN or TEAMS_OPEN, run the algorithm before moving the phase,
-  // so a failed run leaves the cohort where it was.
-  // e.g. if the algo can't run due to having only one lead, phase stays at LEADS_OPEN
+  // Update cohort phase
+  const updatedCohort = await prisma.cohort.update({
+    where: { id: cohortId },
+    data: { phase: nextPhase },
+  });
+
+  // When a preference round closes, no submisisons can sneak in.
+  // When it's LEADS_CLOSED or TEAMS_CLOSE, run the algorithm. 
   try {
-    if (nextPhase === "LEADS_CLOSED") {
+    if (updatedCohort.phase === "LEADS_CLOSED") {
       await runCoLeadMatching(cohortId);
-    } else if (nextPhase === "TEAMS_CLOSE") {
+    } else if (updatedCohort.phase === "TEAMS_CLOSE") {
       await runTeamMatching(cohortId);
     }
   } catch (error) {
@@ -218,12 +222,6 @@ router.post("/:cohortId/phases/next", async (req, res) => {
     }
     throw error;
   }
-
-  // Update cohort phase
-  const updatedCohort = await prisma.cohort.update({
-    where: { id: cohortId },
-    data: { phase: nextPhase },
-  });
 
   // Return 204 and the updated phase
   res.status(204).json({ phase: updatedCohort.phase });
