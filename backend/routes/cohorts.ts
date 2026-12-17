@@ -217,6 +217,11 @@ router.post("/:cohortId/phases/next", async (req, res) => {
       await runTeamMatching(cohortId);
     }
   } catch (error) {
+    // Revert the phase if matching fails, else move to LEADS_RELEASED with no teams
+    await prisma.cohort.update({
+      where: { id: cohortId },
+      data: { phase: cohort.phase },
+    });
     if (error instanceof MatchingError) {
       return res.status(409).json({ code: 409, message: error.message });
     }
