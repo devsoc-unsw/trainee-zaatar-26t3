@@ -20,7 +20,7 @@
  * > tie-break with ids
  *
  * Co-leads (greedy, not guaranteed stable)
- * > Pairs, one trio if odd (admins can form a 4 lead team if need be).
+ * > Pairs, one trio if odd (admins can form a 3+ leads team if need be).
  * > if we went down the rows and each takes highest available preference, then
  * the order would determine the output (organised by last edited). There are
  * also cases where ppl that mutually ranked 1st are split.
