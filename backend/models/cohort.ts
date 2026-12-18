@@ -2,7 +2,7 @@ import { z } from "zod";
 import { CohortPhase } from "../generated/prisma/enums";
 
 /**
- * The type used to represent a cohort, returned by GET /cohorts/:cohortId
+ * The type used to represent a cohort, returned by GET /cohorts/:cohortId and GET /users/:userId/cohorts
  */
 export type Cohort = {
   id: string;
