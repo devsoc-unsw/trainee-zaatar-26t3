@@ -10,6 +10,12 @@
   --color-selected: #5d7155; /* logo green, used for preferenced member cards */
   --color-panel-border: #d8cec7; /* taupe, border on every member card and panel */
   --shadow-panel: 6px 8px 0 #d4c8bf;
+
+  /* Tags */
+  --color-tag-lead: #f5e19a; /* butter yellow */
+  --color-tag-trainee: #dfe8d2; /* soft sage */
+  --color-tag-year: #e6cfc1; /* clay */
+  --color-tag-degree: #efe6dc; /* sand */
 }
 
 /* Shadcn's theme, update at the end */

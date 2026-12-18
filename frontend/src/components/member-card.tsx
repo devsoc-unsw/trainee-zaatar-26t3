@@ -1,12 +1,7 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { CohortMember } from "@/types/members";
+import { Tag } from "@/components/tag";
 
 type MemberCardProps = {
   member: CohortMember;
@@ -33,9 +28,11 @@ export function MemberCard({
     >
       <CardHeader>
         <CardTitle className="text-base">{member.user.name}</CardTitle>
-        <CardDescription>
-          {member.role} · {member.user.degree}, year {member.user.year}
-        </CardDescription>
+        <div className="flex flex-wrap gap-1.5">
+          <Tag field={member.role}>{member.role}</Tag>
+          <Tag field="year">year {member.user.year}</Tag>
+          <Tag field="degree">{member.user.degree}</Tag>
+        </div>
       </CardHeader>
       {member.user.bio && (
         <CardContent className="line-clamp-3 text-sm">
