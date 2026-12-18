@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Prisma } from "../generated/prisma/client";
 
 /**
  * The type used to represent a user profile, returned by GET /users/:userId
@@ -29,7 +30,7 @@ export const updateUserSchema = z
       .regex(/^\d{7}$/, "zID must be 7 digits long.")
       .nullable(),
     bio: z.string().trim().max(500).nullable(),
-    interests: z.array(z.string().trim().min(2).max(50)).max(20),
+    interests: z.array(z.string().trim().min(2).max(50)).max(5),
   })
   .partial()
   .strict()
@@ -54,8 +55,34 @@ export const onboardUserSchema = z.strictObject({
     .regex(/^\d{7}$/, "zID must be 7 digits long.")
     .nullable(),
   bio: z.string().trim().max(500).nullable().optional(),
-  interests: z.array(z.string().trim().min(2).max(50)).max(20).optional(),
+  interests: z.array(z.string().trim().min(2).max(50)).max(5).optional(),
 });
+
+/**
+ * Turn a database user to API's User. Used by ../routes/cohortMember.ts
+ */
+export function toUser(
+  user: Prisma.UserGetPayload<{ include: { profile: true } }>,
+): User {
+  // profile should never be null since those that pass the _authed bouncer
+  // should have done account onboarding,
+  // but this helps with type checking
+  if (!user.profile) {
+    throw new Error(`User ${user.id} has no account profile.`);
+  }
+  return {
+    id: user.id,
+    name: user.name,
+    degree: user.profile.degree,
+    year: user.profile.year,
+    zid: user.profile.zid,
+    discordId: user.discordId,
+    discordUsername: user.discordUsername,
+    bio: user.profile.bio,
+    interests: user.profile.interests,
+    createdAt: user.createdAt.toISOString(),
+  };
+}
 
 /**
  * The type used to complete a user's profile, taken in by POST /users/:userId/onboarding

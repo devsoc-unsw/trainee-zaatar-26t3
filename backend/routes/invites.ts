@@ -6,7 +6,6 @@ import { requireAuth } from "../middleware/require-auth";
 
 // Create router for route group
 const router = Router();
-router.use(requireAuth);
 
 /**
  * Get the details of an invite, including its cohort.
@@ -31,6 +30,7 @@ router.get("/:inviteCode", async (req, res) => {
   const inviteDetails: InviteDetails = {
     cohort: {
       id: invite.cohort.id,
+      phase: invite.cohort.phase,
       name: invite.cohort.name,
       description: invite.cohort.description,
       createdAt: invite.cohort.createdAt.toISOString(),
@@ -43,6 +43,9 @@ router.get("/:inviteCode", async (req, res) => {
 
   res.status(200).json(inviteDetails);
 });
+
+// Below GET so dicord bot can still get details
+router.use(requireAuth);
 
 /**
  * Accept an invite: add the signed-in user to the invite's cohort
