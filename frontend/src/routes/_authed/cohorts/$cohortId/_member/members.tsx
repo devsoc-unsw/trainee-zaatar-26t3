@@ -70,6 +70,11 @@ function Members() {
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   );
 
+  // Remove a pick; everyone below it moves up a rank
+  const handleRemovePick = (id: string) => {
+    setPicks(picks.filter((pickId) => pickId !== id));
+  };
+
   const round = PreferenceRound(phase, me.role);
   const visibleMembers = members.filter((member) =>
     matchesFilters(member, filters),
@@ -128,7 +133,13 @@ function Members() {
           </section>
         </div>
 
-        {round !== null && <PreferencesBar round={round} items={pickedItems} />}
+        {round !== null && (
+          <PreferencesBar
+            round={round}
+            items={pickedItems}
+            onRemove={handleRemovePick}
+          />
+        )}
       </div>
 
       {/* The copy that follows the pointer while dragging, drawn above everything */}

@@ -1,6 +1,7 @@
 import type { PreferenceType } from "@backend/generated/prisma/enums";
 import { useDroppable } from "@dnd-kit/core";
 import { cn } from "@/lib/utils";
+import { X } from "lucide-react";
 
 // Once member is picked, we store member's id, and the text to show (their name).
 export type PickItem = { id: string; label: string };
@@ -9,12 +10,18 @@ type PreferencesBarProps = {
   round: PreferenceType;
   // Ranked picks
   items: PickItem[];
+  // Remove a preference from the bar
+  onRemove: (id: string) => void;
 };
 
 // The name the drag and drop kit uses for the bar, so the members page knows when a card was dropped on it.
 export const PREFERENCES_BAR_ID = "preferences-bar";
 
-export function PreferencesBar({ round, items }: PreferencesBarProps) {
+export function PreferencesBar({
+  round,
+  items,
+  onRemove,
+}: PreferencesBarProps) {
   // useDroppable makes an element a drop area and returns
   // - setNodeRef: used to say the attached element is the drop area
   // - isOver: true while a dragged card is hovering over it
@@ -45,8 +52,16 @@ export function PreferencesBar({ round, items }: PreferencesBarProps) {
             <span className="w-6 text-right text-sm font-semibold">
               {index + 1}.
             </span>
-            <div className="border-selected flex-1 rounded-xl border-2 bg-white px-3 py-2 text-sm">
+            <div className="border-selected flex flex-1 items-center justify-between rounded-xl border-2 bg-white px-3 py-2 text-sm">
               {item.label}
+              <button
+                type="button"
+                onClick={() => onRemove(item.id)}
+                aria-label={`Remove ${item.label}`}
+                className="text-muted-foreground hover:bg-muted hover:text-foreground rounded-full p-0.5"
+              >
+                <X className="size-4" />
+              </button>
             </div>
           </li>
         ))}
