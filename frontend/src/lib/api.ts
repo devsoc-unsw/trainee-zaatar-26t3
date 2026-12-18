@@ -28,6 +28,32 @@ export async function getUserCohorts(userId: string): Promise<Cohort[]> {
 }
 
 /**
+ * Get the details for an invite.
+ */
+export async function getInviteDetails(
+  inviteCode: string,
+): Promise<InviteDetails> {
+  return (
+    await axios.get<InviteDetails>(
+      `${backendUrl()}/invites/${encodeURIComponent(inviteCode)}`,
+      { withCredentials: true },
+    )
+  ).data;
+}
+
+/**
+ * Accept an invite for the signed-in user.
+ */
+export async function acceptInvite(
+  inviteCode: string,
+): Promise<AcceptInviteResponse> {
+  return await postAuthed<AcceptInviteResponse>(
+    `/invites/${encodeURIComponent(inviteCode)}`,
+    {},
+  );
+}
+
+/**
  * Complete the profile onboarding for a user using their ID.
  */
 export async function onboardUser(
