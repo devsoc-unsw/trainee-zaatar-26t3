@@ -1,5 +1,5 @@
 import type { User } from "../../../backend/models/user";
-import type { CohortRole, CohortPhase } from "../../../backend/generated/prisma/enums";
+import type { CohortRole } from "../../../backend/generated/prisma/enums";
 
 /**
  * A member of a cohort, returned by GET /cohorts/:cohortId/members
