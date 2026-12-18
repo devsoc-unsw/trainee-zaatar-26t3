@@ -3,7 +3,7 @@ import type { CohortRole, CohortPhase } from "@backend/generated/prisma/enums";
 import type { CohortMember, FullProfile } from "../types/members";
 
 // TODO: delete sample data
-export const SAMPLE_PHASE: CohortPhase = "LEADS_OPEN"; 
+export const SAMPLE_PHASE: CohortPhase = "LEADS_OPEN";
 export const SAMPLE_ME_ID = "lead-1";
 
 function sampleMember(
@@ -34,14 +34,70 @@ function sampleMember(
 }
 
 const SAMPLE_MEMBERS: CohortMember[] = [
-  sampleMember("lead-1", "Conan Edogawa", "lead", "Forensic Engineering", 1, "likes sherlock"),
-  sampleMember("lead-2", "Heiji Hattori", "lead", "Mechatronic Engineering", 3, "likes kendo"),
-  sampleMember("lead-3", "Ai Haibara", "lead", "Chemical Engineering", 4, "likes chemistry"),
-  sampleMember("lead-4", "Shuichi Akai", "lead", "Systems Engineering", 4, "likes bourbon"),
-  sampleMember("trainee-1", "Ran Mouri", "trainee", "Civil Engineering", 1, "likes karate"),
-  sampleMember("trainee-2", "Kazuha Toyama", "trainee", "Mechanical Engineering", 1, "likes aikido"),
-  sampleMember("trainee-3", "Sonoko Suzuki", "trainee", "Commerce / Engineering", 2, "likes kaito kid"),
-  sampleMember("trainee-4", "Kaito Kuroba", "trainee", "Aerospace Engineering", 2, "likes magic"),
+  sampleMember(
+    "lead-1",
+    "Conan Edogawa",
+    "lead",
+    "Forensic Engineering",
+    1,
+    "likes sherlock",
+  ),
+  sampleMember(
+    "lead-2",
+    "Heiji Hattori",
+    "lead",
+    "Mechatronic Engineering",
+    3,
+    "likes kendo",
+  ),
+  sampleMember(
+    "lead-3",
+    "Ai Haibara",
+    "lead",
+    "Chemical Engineering",
+    4,
+    "likes chemistry",
+  ),
+  sampleMember(
+    "lead-4",
+    "Shuichi Akai",
+    "lead",
+    "Systems Engineering",
+    4,
+    "likes bourbon",
+  ),
+  sampleMember(
+    "trainee-1",
+    "Ran Mouri",
+    "trainee",
+    "Civil Engineering",
+    1,
+    "likes karate",
+  ),
+  sampleMember(
+    "trainee-2",
+    "Kazuha Toyama",
+    "trainee",
+    "Mechanical Engineering",
+    1,
+    "likes aikido",
+  ),
+  sampleMember(
+    "trainee-3",
+    "Sonoko Suzuki",
+    "trainee",
+    "Commerce / Engineering",
+    2,
+    "likes kaito kid",
+  ),
+  sampleMember(
+    "trainee-4",
+    "Kaito Kuroba",
+    "trainee",
+    "Aerospace Engineering",
+    2,
+    "likes magic",
+  ),
 ];
 
 function sampleProfile(member: CohortMember): FullProfile {

@@ -1,5 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { memberProfileQueryOptions } from "@/queries/members";
 
 type ProfileDialogProps = {
@@ -9,7 +15,11 @@ type ProfileDialogProps = {
   onClose: () => void;
 };
 
-export function ProfileDialog({ cohortId, memberId, onClose }: ProfileDialogProps) {
+export function ProfileDialog({
+  cohortId,
+  memberId,
+  onClose,
+}: ProfileDialogProps) {
   const isOpen = memberId !== null;
 
   // Only fetch once a card has been clicked
