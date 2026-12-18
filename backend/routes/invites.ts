@@ -31,6 +31,7 @@ router.get("/:inviteCode", async (req, res) => {
   const inviteDetails: InviteDetails = {
     cohort: {
       id: invite.cohort.id,
+      phase: invite.cohort.phase,
       name: invite.cohort.name,
       description: invite.cohort.description,
       createdAt: invite.cohort.createdAt.toISOString(),
