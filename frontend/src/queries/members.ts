@@ -11,6 +11,6 @@ export const membersQueryOptions = (cohortId: string) =>
 export const memberProfileQueryOptions = (cohortId: string, memberId: string) =>
   queryOptions({
     queryKey: ["cohorts", cohortId, "members", memberId, "profile"],
-    queryFn: () => apiFetch<FullProfile>(`/cohorts/${cohortId}/members/${memberId}/profile`),
+    queryFn: () =>
+      apiFetch<FullProfile>(`/cohorts/${cohortId}/members/${memberId}/profile`),
   });
-

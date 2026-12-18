@@ -1,12 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  membersQueryOptions,
-  SAMPLE_ME_ID,
-  SAMPLE_PHASE,
-} from "@/queries/members";
+import { membersQueryOptions } from "@/queries/members";
 import { useState } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { isPickable, PreferenceRound } from "@/lib/preferences";
+import { isPickable, preferenceRound } from "@/lib/preferences";
 import { MemberCard } from "@/components/member-card";
 import { ProfileDialog } from "@/components/profile-dialog";
 import {
@@ -26,6 +21,14 @@ import type { PickItem, SubmitState } from "@/components/preferences-bar";
 import { FilterBar } from "@/components/filter-bar";
 import { filterOptions, matchesFilters, NO_FILTERS } from "@/lib/filters";
 import type { Filters } from "@/lib/filters";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import { authClient } from "@/lib/auth-client";
+import { cohortQueryOptions } from "@/queries/cohorts";
+import { savedPicksQueryOptions, submitPicks } from "@/queries/preferences";
 
 export const Route = createFileRoute(
   "/_authed/cohorts/$cohortId/_member/members",
@@ -63,18 +66,44 @@ function getSubmitState(
 function Members() {
   const { cohortId } = Route.useParams();
   const { data: members } = useSuspenseQuery(membersQueryOptions(cohortId));
+  const { data: cohort } = useSuspenseQuery(cohortQueryOptions(cohortId));
+  const { data: session } = authClient.useSession();
 
-  // TODO: replace with the real cohort phase and the signed-in member
-  const phase = SAMPLE_PHASE;
-  const me = members.find((member) => member.id === SAMPLE_ME_ID)!;
+  // The signed-in user's membership in this cohort
+  const me = members.find((member) => member.id === session?.user.id);
+  const round = me ? preferenceRound(cohort.phase, me.role) : null;
+
+  // What they last submitted this round (null = never)
+  const { data: submittedPicks } = useSuspenseQuery(
+    savedPicksQueryOptions(cohortId, round),
+  );
 
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   // Ranked ids of the picked members, rank 1 first
-  const [picks, setPicks] = useState<string[]>([]);
+  const [picks, setPicks] = useState<string[]>(submittedPicks ?? []);
   // The member whose profile is open, or null when the dialog is closed
   const [openMemberId, setOpenMemberId] = useState<string | null>(null);
   // The member currently being dragged, or null when nothing is
   const [draggingId, setDraggingId] = useState<string | null>(null);
+
+  const queryClient = useQueryClient();
+
+  const submitMutation = useMutation({
+    mutationFn: () =>
+      submitPicks(cohortId, round!, picks, submittedPicks !== null),
+    // Once saved, remember these as the submitted picks, so the button shows "Saved"
+    onSuccess: () => {
+      queryClient.setQueryData(
+        savedPicksQueryOptions(cohortId, round).queryKey,
+        picks,
+      );
+    },
+  });
+
+  let submitState = getSubmitState(picks, submittedPicks);
+  if (submitMutation.isPending) {
+    submitState = "saving";
+  }
 
   // A drag only starts after the pointer moves 5px, so a plain click still opens the profile
   const sensors = useSensors(
@@ -86,7 +115,6 @@ function Members() {
     setPicks(picks.filter((pickId) => pickId !== id));
   };
 
-  const round = PreferenceRound(phase, me.role);
   const visibleMembers = members.filter((member) =>
     matchesFilters(member, filters),
   );
@@ -94,10 +122,14 @@ function Members() {
   const options = filterOptions(members);
 
   // What the bar shows: each pick's id with the member's name
-  const pickedItems: PickItem[] = picks.map((id) => {
-    const member = members.find((m) => m.id === id)!;
-    return { id, label: member.user.name };
-  });
+  // (skips picks of anyone no longer in the members list)
+  const pickedItems: PickItem[] = [];
+  for (const id of picks) {
+    const member = members.find((m) => m.id === id);
+    if (member) {
+      pickedItems.push({ id, label: member.user.name });
+    }
+  }
 
   const draggingMember = members.find((member) => member.id === draggingId);
 
@@ -113,16 +145,6 @@ function Members() {
       setPicks([...picks, id]);
     }
   };
-
-  // The picks as last submitted, or null if never submitted
-  const [submittedPicks, setSubmittedPicks] = useState<string[] | null>(null);
-
-  // TODO: send to POST/PUT /preferences/coleads, and only update once it succeeds
-  const handleSubmit = () => {
-    setSubmittedPicks(picks);
-  };
-
-  const submitState = getSubmitState(picks, submittedPicks);
 
   return (
     <DndContext
@@ -141,7 +163,10 @@ function Members() {
           {/* Only the cards scroll, the filter bar and preferences bar stay in place */}
           <section className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] content-start gap-4 overflow-y-auto">
             {visibleMembers.map((member) => {
-              const pickable = isPickable(member, me, round);
+              let pickable = false;
+              if (me) {
+                pickable = isPickable(member, me, round);
+              }
               const picked = picks.includes(member.id);
               return (
                 <DraggableMemberCard
@@ -163,8 +188,8 @@ function Members() {
             items={pickedItems}
             onRemove={handleRemovePick}
             submitState={submitState}
-            onSubmit={handleSubmit}
-            error={null}
+            onSubmit={() => submitMutation.mutate()}
+            error={submitMutation.error?.message ?? null}
           />
         )}
       </div>

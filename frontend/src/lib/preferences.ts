@@ -6,7 +6,7 @@ import type {
 } from "@backend/generated/prisma/enums";
 
 // Which preference round this member can submit right now, or null for none
-export function PreferenceRound(
+export function preferenceRound(
   phase: CohortPhase,
   role: CohortRole,
 ): PreferenceType | null {

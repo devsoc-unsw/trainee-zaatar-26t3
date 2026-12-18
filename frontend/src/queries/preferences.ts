@@ -12,7 +12,10 @@ function roundPath(round: PreferenceType): string {
 
 // The signed-in member's submitted picks for this round, or null if never submitted
 // (or if there's no round open for them)
-export const savedPicksQueryOptions = (cohortId: string, round: PreferenceType | null) =>
+export const savedPicksQueryOptions = (
+  cohortId: string,
+  round: PreferenceType | null,
+) =>
   queryOptions({
     queryKey: ["cohorts", cohortId, "preferences", round],
     queryFn: async (): Promise<string[] | null> => {

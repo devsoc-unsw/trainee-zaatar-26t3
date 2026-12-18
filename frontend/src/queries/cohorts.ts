@@ -7,4 +7,3 @@ export const cohortQueryOptions = (cohortId: string) =>
     queryKey: ["cohorts", cohortId],
     queryFn: () => apiFetch<Cohort>(`/cohorts/${cohortId}`),
   });
-  
