@@ -25,15 +25,15 @@ function RouteComponent() {
   const handleSignIn = async () => {
     await authClient.signIn.social({
       provider: "discord",
-      callbackURL: `${frontendUrl()}/${redirect}`,
-      newUserCallbackURL: `${frontendUrl()}/account-oboarding?redirect=${encodeURIComponent(redirect)}`,
+      callbackURL: `${frontendUrl()}${redirect}`,
+      newUserCallbackURL: `${frontendUrl()}/account-onboarding?redirect=${encodeURIComponent(redirect)}`,
     });
   };
 
   // Return the actual component
   return (
     // similar styling to landing page
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#FBF6F2] px-4 text-center">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 text-center">
       {/** logo png */}
       <div className="h-42 overflow-hidden">
         <img src={logo} alt="Tangles logo" className="w-56" />
