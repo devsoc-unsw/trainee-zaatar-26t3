@@ -22,11 +22,13 @@
   --color-tag-degree: #ebe5de;
   --color-tag-degree-text: #5e4f46;
 
-    /* Nav */
-  --color-nav: #c9d9ae;         /* sage nav buttons */
-  --color-nav-active: #9cb97a;  /* darker sage for the current page */
-  --color-badge: #f5e19a;       /* butter yellow cohort badge */
-  --color-avatar: #9a887b;      /* taupe: avatars and the profile button */
+  /* Nav */
+  --color-nav: #c9d9ae; /* sage nav buttons */
+  --color-nav-active: #9cb97a; /* darker sage for the current page */
+  --color-badge: #f5e19a; /* butter yellow cohort badge */
+  --color-avatar: #9a887b; /* taupe: avatars and the profile button */
+  --shadow-nav: 0 3px 0 #a9bf8c; /* darker edge under the sage buttons */
+  --shadow-nav-active: 0 3px 0 #7f9a61; /* under the darker active button */
 }
 
 /* Shadcn's theme, update at the end */
