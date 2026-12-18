@@ -29,11 +29,18 @@ export type FullProfile = {
 };
 
 /**
+ * The allowed cohort onboarding answers.
+ * Matching compares these exactly, so only these values can be saved.
+ */
+export const FOCUS_OPTIONS = ["polished", "ambitious"] as const;
+export const TIMELINE_OPTIONS = ["term", "holidays", "both"] as const;
+
+/**
  * The Zod type used to create a cohort member profile, taken in by POST /cohorts/:cohortId/members/:memberId/onboarding
  */
 export const createCohortProfileSchema = z.strictObject({
-  focus: z.string().trim().min(1).max(100),
-  timeline: z.string().trim().min(1).max(100),
+    focus: z.enum(FOCUS_OPTIONS),
+  timeline: z.enum(TIMELINE_OPTIONS),
   ideas: z.array(z.string().trim().min(1).max(100)).max(5),
   site: z.url().nullable().optional(),
 });
