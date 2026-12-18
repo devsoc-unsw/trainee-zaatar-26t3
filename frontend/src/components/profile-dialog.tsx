@@ -69,7 +69,7 @@ export function ProfileDialog({
       <>
         {/* Avatar next to the name, like the cards */}
         <DialogHeader className="flex-row items-center gap-4 space-y-0 text-left">
-          <UserAvatar user={profile.user} size="lg" />
+          <UserAvatar name={profile.user.name} image={profile.user.image} size="lg" />
           <div className="flex flex-col gap-2">
             <DialogTitle className="text-ink text-xl">
               {profile.user.name}

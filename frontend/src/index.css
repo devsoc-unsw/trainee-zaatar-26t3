@@ -21,6 +21,12 @@
   --color-tag-year-text: #7b4835;
   --color-tag-degree: #ebe5de;
   --color-tag-degree-text: #5e4f46;
+
+    /* Nav */
+  --color-nav: #c9d9ae;         /* sage nav buttons */
+  --color-nav-active: #9cb97a;  /* darker sage for the current page */
+  --color-badge: #f5e19a;       /* butter yellow cohort badge */
+  --color-avatar: #9a887b;      /* taupe: avatars and the profile button */
 }
 
 /* Shadcn's theme, update at the end */

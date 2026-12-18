@@ -1,15 +1,16 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import type { User } from "../types/members";
 
 type UserAvatarProps = {
-  user: User;
+  name: string;
+  image: string | null;
   // Avatar becomes large in profile popup
   size?: "md" | "lg";
 };
 
 const AVATAR_SIZES = {
-  md: "size-14",
-  lg: "size-16",
+  sm: "size-7 text-xs",
+  md: "size-12 text-lg",
+  lg: "size-16 text-2xl",
 };
 
 // Initials to use instead of discord picture if none or fails to load
@@ -22,12 +23,12 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-export function UserAvatar({ user, size = "md" }: UserAvatarProps) {
+export function UserAvatar({ name, image, size = "md" }: UserAvatarProps) {
   return (
     <Avatar className={AVATAR_SIZES[size]}>
-      <AvatarImage src={user.image ?? undefined} alt={user.name} />
-      <AvatarFallback className="bg-[#9a887b] font-semibold text-white">
-        {initials(user.name)}
+      <AvatarImage src={image ?? undefined} alt={name} />
+      <AvatarFallback className="bg-avatar font-semibold text-white">
+        {initials(name)}
       </AvatarFallback>
     </Avatar>
   );
