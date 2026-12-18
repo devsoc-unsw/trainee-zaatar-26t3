@@ -13,17 +13,17 @@ export function PreferenceRound(phase: CohortPhase, role: CohortRole): Preferenc
 }
 
 // Whether the user can drag this member into the bar this round
-export function isPickable(member: CohortMember, current_user: CohortMember, round: PreferenceType | null): boolean {
-  if (round === null || member.id === current_user.id) {
+export function isPickable(member: CohortMember, currentUser: CohortMember, round: PreferenceType | null): boolean {
+  if (round === null || member.id === currentUser.id) {
     return false;
   }
   if (round === "colead") {
     return member.role === "lead";
-  }
-  if (current_user.role === "lead") {
-    return member.role === "trainee";
+  } 
+  if (round === "team") {
+    return currentUser.role === "lead" && member.role === "trainee";
   }
   return false;
 }
 
-// TODO: add teams validation when team routes are completed
+// TODO: add check for trainees picking teams when team routes are completed
