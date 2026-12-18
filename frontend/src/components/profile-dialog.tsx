@@ -9,6 +9,7 @@ import {
 import { Tag } from "@/components/tag";
 import { UserAvatar } from "@/components/avatar";
 import { memberProfileQueryOptions } from "@/queries/members";
+import type { ReactNode } from "react";
 
 type ProfileDialogProps = {
   cohortId: string;
@@ -16,6 +17,31 @@ type ProfileDialogProps = {
   memberId: string | null;
   onClose: () => void;
 };
+
+// Every section of the profile looks the same so a small label, then its content
+function ProfileSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-1.5">
+      <h3 className="text-muted-foreground text-xs font-medium">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+// Same shape as the coloured tags, but neutral
+function PlainTag({ children }: { children: ReactNode }) {
+  return (
+    <span className="border-panel-border text-ink max-w-full rounded-md border px-2 py-0.5 text-xs font-medium">
+      {children}
+    </span>
+  );
+}
 
 export function ProfileDialog({
   cohortId,
@@ -45,7 +71,9 @@ export function ProfileDialog({
         <DialogHeader className="flex-row items-center gap-4 space-y-0 text-left">
           <UserAvatar user={profile.user} size="lg" />
           <div className="flex flex-col gap-2">
-            <DialogTitle className="text-xl">{profile.user.name}</DialogTitle>
+            <DialogTitle className="text-ink text-xl">
+              {profile.user.name}
+            </DialogTitle>
             <div className="flex flex-wrap gap-1.5">
               <Tag field={profile.role}>{profile.role}</Tag>
               <Tag field="year">year {profile.user.year}</Tag>
@@ -55,37 +83,38 @@ export function ProfileDialog({
         </DialogHeader>
 
         {profile.user.bio && (
-          <DialogDescription className="text-foreground text-sm">
-            {profile.user.bio}
-          </DialogDescription>
+          <ProfileSection title="About">
+            <DialogDescription className="text-ink text-sm">
+              {profile.user.bio}
+            </DialogDescription>
+          </ProfileSection>
         )}
 
-        {/* Their answers for this cohort */}
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          <dt className="text-muted-foreground">Focus</dt>
-          <dd>{profile.focus}</dd>
-          <dt className="text-muted-foreground">Timeline</dt>
-          <dd>{profile.timeline}</dd>
-          <dt className="text-muted-foreground">Ideas</dt>
-          <dd>{profile.ideas.join(", ")}</dd>
-        </dl>
+        <ProfileSection title="This term">
+          <div className="flex flex-wrap gap-1.5">
+            <PlainTag>{profile.focus}</PlainTag>
+            <PlainTag>{profile.timeline}</PlainTag>
+          </div>
+        </ProfileSection>
 
-        {profile.user.interests.length > 0 && (
-          <div className="flex flex-col gap-1.5">
-            <h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-              Interests
-            </h3>
+        {profile.ideas.length > 0 && (
+          <ProfileSection title="Project ideas">
             <div className="flex flex-wrap gap-1.5">
-              {profile.user.interests.map((interest) => (
-                <span
-                  key={interest}
-                  className="bg-muted rounded-full px-3 py-0.5 text-xs"
-                >
-                  {interest}
-                </span>
+              {profile.ideas.map((idea) => (
+                <PlainTag key={idea}>{idea}</PlainTag>
               ))}
             </div>
-          </div>
+          </ProfileSection>
+        )}
+
+        {profile.user.interests.length > 0 && (
+          <ProfileSection title="Interests">
+            <div className="flex flex-wrap gap-1.5">
+              {profile.user.interests.map((interest) => (
+                <PlainTag key={interest}>{interest}</PlainTag>
+              ))}
+            </div>
+          </ProfileSection>
         )}
       </>
     );

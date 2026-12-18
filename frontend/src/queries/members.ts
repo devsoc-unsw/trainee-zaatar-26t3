@@ -13,6 +13,7 @@ function sampleMember(
   degree: string,
   year: number,
   bio: string,
+  interests: string[],
 ): CohortMember {
   return {
     id,
@@ -26,8 +27,9 @@ function sampleMember(
       zid: null,
       discordId: id,
       discordUsername: name.toLowerCase().replace(" ", "_"),
+      image: null,
       bio,
-      interests: [],
+      interests,
       createdAt: "2026-12-01T00:00:00.000Z",
     },
   };
@@ -41,6 +43,7 @@ const SAMPLE_MEMBERS: CohortMember[] = [
     "Forensic Engineering",
     1,
     "likes sherlock",
+    ["Soccer", "mystery novels"],
   ),
   sampleMember(
     "lead-2",
@@ -49,6 +52,7 @@ const SAMPLE_MEMBERS: CohortMember[] = [
     "Mechatronic Engineering",
     3,
     "likes kendo",
+    ["kendo", "motorbikes"],
   ),
   sampleMember(
     "lead-3",
@@ -57,6 +61,7 @@ const SAMPLE_MEMBERS: CohortMember[] = [
     "Chemical Engineering",
     4,
     "likes chemistry",
+    ["Chemistry", "fashion"],
   ),
   sampleMember(
     "lead-4",
@@ -65,6 +70,7 @@ const SAMPLE_MEMBERS: CohortMember[] = [
     "Systems Engineering",
     4,
     "likes bourbon",
+    ["tennis", "jeet kune do"],
   ),
   sampleMember(
     "trainee-1",
@@ -73,6 +79,7 @@ const SAMPLE_MEMBERS: CohortMember[] = [
     "Civil Engineering",
     1,
     "likes karate",
+    ["karate", "Cooking"],
   ),
   sampleMember(
     "trainee-2",
@@ -81,6 +88,7 @@ const SAMPLE_MEMBERS: CohortMember[] = [
     "Mechanical Engineering",
     1,
     "likes aikido",
+    ["aikido", "Tennis"],
   ),
   sampleMember(
     "trainee-3",
@@ -89,6 +97,7 @@ const SAMPLE_MEMBERS: CohortMember[] = [
     "Commerce / Engineering",
     2,
     "likes kaito kid",
+    ["shopping", "TENNIS"],
   ),
   sampleMember(
     "trainee-4",
@@ -97,6 +106,7 @@ const SAMPLE_MEMBERS: CohortMember[] = [
     "Aerospace Engineering",
     2,
     "likes magic",
+    ["magic", "hang gliding"],
   ),
 ];
 
