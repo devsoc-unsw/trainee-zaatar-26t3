@@ -34,8 +34,10 @@ export async function apiFetch<T>(
     throw new ApiError(response.status, message);
   }
 
-  // 201/204 responses may have no body
-  if (response.status === 204) {
+  // Some responses aren't JSON (204 has no body, POST sends plain "Created"),
+  // so only read the body as JSON when the backend says it is JSON
+  const contentType = response.headers.get("content-type");
+  if (contentType === null || !contentType.includes("application/json")) {
     return undefined as T;
   }
   return response.json();
