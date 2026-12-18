@@ -26,7 +26,6 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { authClient } from "@/lib/auth-client";
 import { cohortQueryOptions } from "@/queries/cohorts";
 import { savedPicksQueryOptions, submitPicks } from "@/queries/preferences";
 
@@ -67,10 +66,11 @@ function Members() {
   const { cohortId } = Route.useParams();
   const { data: members } = useSuspenseQuery(membersQueryOptions(cohortId));
   const { data: cohort } = useSuspenseQuery(cohortQueryOptions(cohortId));
-  const { data: session } = authClient.useSession();
+  // The signed-in user, loaded by _authed before this page renders
+  const { user } = Route.useRouteContext();
 
   // The signed-in user's membership in this cohort
-  const me = members.find((member) => member.id === session?.user.id);
+  const me = members.find((member) => member.id === user.id);
   const round = me ? preferenceRound(cohort.phase, me.role) : null;
 
   // What they last submitted this round (null = never)
