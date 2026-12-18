@@ -7,8 +7,6 @@ import {
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { isPickable, PreferenceRound } from "@/lib/preferences";
-import type { CohortMember } from "@/types/members";
-import type { CohortRole } from "@backend/generated/prisma/enums";
 import { MemberCard } from "@/components/member-card";
 import { ProfileDialog } from "@/components/profile-dialog";
 import {
@@ -25,6 +23,9 @@ import {
   PREFERENCES_BAR_ID,
 } from "@/components/preferences-bar";
 import type { PickItem, SubmitState } from "@/components/preferences-bar";
+import { FilterBar } from "@/components/filter-bar";
+import { filterOptions, matchesFilters, NO_FILTERS } from "@/lib/filters";
+import type { Filters } from "@/lib/filters";
 
 export const Route = createFileRoute(
   "/_authed/cohorts/$cohortId/_member/members",
@@ -37,16 +38,6 @@ export const Route = createFileRoute(
   },
   component: Members,
 });
-
-// Filter search, can add degree and yr
-type Filters = { search: string; role: "all" | CohortRole };
-
-function matchesFilters(member: CohortMember, filters: Filters): boolean {
-  if (filters.role !== "all" && member.role !== filters.role) {
-    return false;
-  }
-  return member.user.name.toLowerCase().includes(filters.search.toLowerCase());
-}
 
 // Compare the current picks with what was last submitted (null means never submitted)
 function getSubmitState(
@@ -77,8 +68,7 @@ function Members() {
   const phase = SAMPLE_PHASE;
   const me = members.find((member) => member.id === SAMPLE_ME_ID)!;
 
-  // TODO: add setFilters once the filter bar is built
-  const [filters] = useState<Filters>({ search: "", role: "all" });
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   // Ranked ids of the picked members, rank 1 first
   const [picks, setPicks] = useState<string[]>([]);
   // The member whose profile is open, or null when the dialog is closed
@@ -100,6 +90,8 @@ function Members() {
   const visibleMembers = members.filter((member) =>
     matchesFilters(member, filters),
   );
+  // Dropdown choices, worked out from everyone in the cohort
+  const options = filterOptions(members);
 
   // What the bar shows: each pick's id with the member's name
   const pickedItems: PickItem[] = picks.map((id) => {
@@ -139,11 +131,12 @@ function Members() {
       onDragEnd={handleDragEnd}
     >
       <div className="flex h-full gap-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          {/* TODO: filter bar */}
-          <div className="border-panel-border shadow-panel rounded-3xl border-2 bg-white p-4">
-            filter bar
-          </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-6">
+          <FilterBar
+            filters={filters}
+            options={options}
+            onChange={setFilters}
+          />
 
           {/* Only the cards scroll, the filter bar and preferences bar stay in place */}
           <section className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] content-start gap-4 overflow-y-auto">
