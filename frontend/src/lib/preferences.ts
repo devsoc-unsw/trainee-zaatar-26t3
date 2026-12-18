@@ -1,5 +1,5 @@
 import type { CohortMember } from "@/types/members";
-import type { CohortRole, CohortPhase, PreferenceType } from "../../../backend/generated/prisma/enums";
+import type { CohortRole, CohortPhase, PreferenceType } from "@backend/generated/prisma/enums";
 
 // Which preference round this member can submit right now, or null for none
 export function PreferenceRound(phase: CohortPhase, role: CohortRole): PreferenceType | null {

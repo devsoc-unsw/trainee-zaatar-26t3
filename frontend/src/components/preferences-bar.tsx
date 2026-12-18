@@ -1,4 +1,4 @@
-import type { PreferenceType } from "../../../../backend/generated/prisma/enums";
+import type { PreferenceType } from "@backend/generated/prisma/enums";
 
 type PreferencesBarProps = {
   round: PreferenceType;

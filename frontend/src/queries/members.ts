@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { CohortRole, CohortPhase } from "../../../backend/generated/prisma/enums";
+import type { CohortRole, CohortPhase } from "@backend/generated/prisma/enums";
 import type { CohortMember, FullProfile } from "../types/members";
 
 // TODO: delete sample data
