@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_BACKEND_URL;
+const API_URL = import.meta.env.VITE_PUBLIC_BACKEND_URL;
 
 // An error response from the backend, with its status code and message
 export class ApiError extends Error {
