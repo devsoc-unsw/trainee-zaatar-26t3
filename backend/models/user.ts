@@ -29,7 +29,7 @@ export const updateUserSchema = z
       .regex(/^\d{7}$/, "zID must be 7 digits long.")
       .nullable(),
     bio: z.string().trim().max(500).nullable(),
-    interests: z.array(z.string().trim().min(2).max(50)).max(20),
+    interests: z.array(z.string().trim().min(2).max(50)).max(5),
   })
   .partial()
   .strict()
@@ -54,7 +54,7 @@ export const onboardUserSchema = z.strictObject({
     .regex(/^\d{7}$/, "zID must be 7 digits long.")
     .nullable(),
   bio: z.string().trim().max(500).nullable().optional(),
-  interests: z.array(z.string().trim().min(2).max(50)).max(20).optional(),
+  interests: z.array(z.string().trim().min(2).max(50)).max(5).optional(),
 });
 
 /**

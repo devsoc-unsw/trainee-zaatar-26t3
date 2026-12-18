@@ -24,5 +24,11 @@ export const Route = createFileRoute("/_authed")({
         search: { redirect: location.href },
       });
     }
+
+    // Return user session
+    return {
+      session,
+      user: session.user,
+    };
   },
 });
