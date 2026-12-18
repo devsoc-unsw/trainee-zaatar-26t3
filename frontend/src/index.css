@@ -11,11 +11,15 @@
   --color-panel-border: #d8cec7; /* taupe, border on every member card and panel */
   --shadow-panel: 6px 8px 0 #d4c8bf;
 
-  /* Tags */
-  --color-tag-lead: #f5e19a; /* butter yellow */
-  --color-tag-trainee: #dfe8d2; /* soft sage */
-  --color-tag-year: #e6cfc1; /* clay */
-  --color-tag-degree: #efe6dc; /* sand */
+  /* Tags are light background + darker text of the same colour, like Notion */
+  --color-tag-lead: #f3e7c0;
+  --color-tag-lead-text: #7a5a10;
+  --color-tag-trainee: #dde8d4;
+  --color-tag-trainee-text: #3e5d35;
+  --color-tag-year: #efdcd2;
+  --color-tag-year-text: #7b4835;
+  --color-tag-degree: #ebe5de;
+  --color-tag-degree-text: #5e4f46;
 }
 
 /* Shadcn's theme, update at the end */
