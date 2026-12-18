@@ -7,6 +7,7 @@
 
 /* Tangle's theme */
 @theme {
+  --color-app-background: #fbf6f2;
   --color-selected: #5d7155; /* logo green, used for preferenced member cards */
   --color-panel-border: #d8cec7; /* taupe, border on every member card and panel */
   --shadow-panel: 3px 4px 0 #d4c8bf;
