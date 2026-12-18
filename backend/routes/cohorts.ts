@@ -11,9 +11,12 @@ import {
 } from "../models/cohort";
 import { CreateInvite, createInviteSchema, toInvite } from "../models/invite";
 import { validateBody } from "../middleware/validate-body";
+import { requireAuth } from "../middleware/require-auth";
+import { getNextPhase } from "../utils/phases";
 
 // Create router for route group
 const router = Router();
+router.use(requireAuth);
 
 /**
  * Create a new cohort.
@@ -170,3 +173,39 @@ router.get("/:cohortId/invites", async (req, res) => {
 
 // Export router as default.
 export default router;
+
+/**
+ * Initiate the next phase for this cohort.
+ */
+router.post("/:cohortId/phases/next", async (req, res) => {
+  const cohortId = req.params.cohortId;
+
+  // Check cohort exists
+  const cohort = await prisma.cohort.findUnique({ where: { id: cohortId } });
+  if (!cohort) {
+    return res.status(404).json({
+      code: 404,
+      message: "No cohort found with provided ID.",
+    });
+  }
+
+  // Get the next phase for the cohort
+  const nextPhase = getNextPhase(cohort.phase);
+
+  // Check if we're on the final phase
+  if (!nextPhase) {
+    return res.status(409).json({
+      code: 409,
+      message: "This cohort is already on its final phase.",
+    });
+  }
+
+  // Update cohort phase
+  const updatedCohort = await prisma.cohort.update({
+    where: { id: cohortId },
+    data: { phase: nextPhase },
+  });
+
+  // Return 204 and the updated phase
+  res.status(204).json({ phase: updatedCohort.phase });
+});

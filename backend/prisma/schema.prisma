@@ -98,9 +98,22 @@ enum CohortRole {
   trainee
 }
 
+// The ordering of this enum matters, and is used for phase progression
+enum CohortPhase {
+  CREATED              @map("created")
+  LEADS_OPEN           @map("leads_open")
+  LEADS_CLOSED         @map("leads_closed")
+  LEADS_RELEASED       @map("leads_released")
+  TEAMS_OPEN           @map("teams_open")
+  TEAMS_CLOSE          @map("teams_close")
+  TEAMS_RELEASED_LEADS @map("teams_released_leads")
+  TEAMS_RELEASED       @map("teams_released")
+}
+
 model Cohort {
   id             String                @id
   name           String
+  phase          CohortPhase           @default(CREATED)
   description    String?
   createdAt      DateTime              @default(now()) @map("created_at")
   updatedAt      DateTime              @updatedAt @map("updated_at")

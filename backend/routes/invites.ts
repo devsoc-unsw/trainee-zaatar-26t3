@@ -1,9 +1,8 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { Prisma } from "../generated/prisma/client";
-import { auth } from "../lib/auth";
-import { fromNodeHeaders } from "better-auth/node";
 import { InviteDetails } from "../models/invite";
+import { requireAuth } from "../middleware/require-auth";
 
 // Create router for route group
 const router = Router();
@@ -31,6 +30,7 @@ router.get("/:inviteCode", async (req, res) => {
   const inviteDetails: InviteDetails = {
     cohort: {
       id: invite.cohort.id,
+      phase: invite.cohort.phase,
       name: invite.cohort.name,
       description: invite.cohort.description,
       createdAt: invite.cohort.createdAt.toISOString(),
@@ -44,24 +44,14 @@ router.get("/:inviteCode", async (req, res) => {
   res.status(200).json(inviteDetails);
 });
 
+// Below GET so dicord bot can still get details
+router.use(requireAuth);
+
 /**
  * Accept an invite: add the signed-in user to the invite's cohort
  */
 router.post("/:inviteCode", async (req, res) => {
-  // Get the signed-in user
-  const session = await auth.api.getSession({
-    // Convert Express's headers to Betterauth's expected format
-    headers: fromNodeHeaders(req.headers),
-  });
-
-  // Frontend _authed.tsx would redirect them to sign-in, this is for security
-  if (!session) {
-    return res.status(401).json({
-      code: 401,
-      message: "You must be signed in to accept an invite.",
-    });
-  }
-  const userId = session.user.id;
+  const userId = req.authUser!.id;
   const inviteCode = req.params.inviteCode;
 
   const invite = await prisma.invite.findUnique({ where: { inviteCode } });
