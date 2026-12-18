@@ -13,6 +13,8 @@ import { CreateInvite, createInviteSchema, toInvite } from "../models/invite";
 import { validateBody } from "../middleware/validate-body";
 import { requireAuth } from "../middleware/require-auth";
 import { getNextPhase } from "../utils/phases";
+import { runCoLeadMatching, runTeamMatching } from "../utils/runMatching";
+import { MatchingError } from "../utils/matching";
 
 // Create router for route group
 const router = Router();
@@ -205,6 +207,26 @@ router.post("/:cohortId/phases/next", async (req, res) => {
     where: { id: cohortId },
     data: { phase: nextPhase },
   });
+
+  // When a preference round closes, no submisisons can sneak in.
+  // When it's LEADS_CLOSED or TEAMS_CLOSE, run the algorithm. 
+  try {
+    if (updatedCohort.phase === "LEADS_CLOSED") {
+      await runCoLeadMatching(cohortId);
+    } else if (updatedCohort.phase === "TEAMS_CLOSE") {
+      await runTeamMatching(cohortId);
+    }
+  } catch (error) {
+    // Revert the phase if matching fails, else move to LEADS_RELEASED with no teams
+    await prisma.cohort.update({
+      where: { id: cohortId },
+      data: { phase: cohort.phase },
+    });
+    if (error instanceof MatchingError) {
+      return res.status(409).json({ code: 409, message: error.message });
+    }
+    throw error;
+  }
 
   // Return 204 and the updated phase
   res.status(204).json({ phase: updatedCohort.phase });

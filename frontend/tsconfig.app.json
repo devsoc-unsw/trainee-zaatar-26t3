@@ -25,7 +25,8 @@
 
     /* @ alias */
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@backend/*": ["../backend/*"]
     }
   },
   "include": ["src"]

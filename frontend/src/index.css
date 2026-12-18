@@ -5,6 +5,34 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Tangle's theme */
+@theme {
+  --color-selected: #5d7155; /* logo green, used for preferenced member cards */
+  --color-panel-border: #d8cec7; /* taupe, border on every member card and panel */
+  --shadow-panel: 3px 4px 0 #d4c8bf;
+  --color-ink: #4a2c1d; /* dark brown text, used for filter bar text*/
+
+  /* Tags are light background + darker text of the same colour, like Notion */
+  --color-tag-lead: #f3e7c0;
+  --color-tag-lead-text: #7a5a10;
+  --color-tag-trainee: #dde8d4;
+  --color-tag-trainee-text: #3e5d35;
+  --color-tag-year: #efdcd2;
+  --color-tag-year-text: #7b4835;
+  --color-tag-degree: #ebe5de;
+  --color-tag-degree-text: #5e4f46;
+
+  /* Nav */
+  --color-nav: #c9d9ae; /* sage nav buttons */
+  --color-nav-active: #9cb97a; /* darker sage for the current page */
+  --color-badge: #f5e19a; /* butter yellow cohort badge */
+  --color-avatar: #9a887b; /* taupe: avatars and the profile button */
+  --shadow-nav: 0 3px 0 #a9bf8c; /* darker edge under the sage buttons */
+  --shadow-nav-active: 0 3px 0 #7f9a61; /* under the darker active button */
+}
+
+/* Shadcn's theme, update at the end */
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Inter Variable", sans-serif;
