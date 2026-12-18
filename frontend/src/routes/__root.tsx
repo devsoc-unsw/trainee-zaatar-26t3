@@ -16,7 +16,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 function RootComponent() {
   return (
     <>
-      <Outlet />
+      {/**set background to cream colour */}
+      <div className="min-h-screen bg-[#FBF6F2]">
+        <Outlet />
+      </div>
       <TanStackDevtools
         config={{
           position: "bottom-right",
