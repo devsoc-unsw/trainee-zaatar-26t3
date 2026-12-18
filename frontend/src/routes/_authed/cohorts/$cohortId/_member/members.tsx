@@ -24,7 +24,7 @@ import {
   PreferencesBar,
   PREFERENCES_BAR_ID,
 } from "@/components/preferences-bar";
-import type { PickItem } from "@/components/preferences-bar";
+import type { PickItem, SubmitState } from "@/components/preferences-bar";
 
 export const Route = createFileRoute(
   "/_authed/cohorts/$cohortId/_member/members",
@@ -46,6 +46,27 @@ function matchesFilters(member: CohortMember, filters: Filters): boolean {
     return false;
   }
   return member.user.name.toLowerCase().includes(filters.search.toLowerCase());
+}
+
+// Compare the current picks with what was last submitted (null means never submitted)
+function getSubmitState(
+  picks: string[],
+  submittedPicks: string[] | null,
+): SubmitState {
+  if (picks.length === 0) {
+    return "empty";
+  }
+  if (submittedPicks === null) {
+    return "unsubmitted";
+  }
+  // Same people in the same order counts as saved
+  const sameOrder =
+    picks.length === submittedPicks.length &&
+    picks.every((id, index) => id === submittedPicks[index]);
+  if (sameOrder) {
+    return "saved";
+  }
+  return "changed";
 }
 
 function Members() {
@@ -101,6 +122,16 @@ function Members() {
     }
   };
 
+  // The picks as last submitted, or null if never submitted
+  const [submittedPicks, setSubmittedPicks] = useState<string[] | null>(null);
+
+  // TODO: send to POST/PUT /preferences/coleads, and only update once it succeeds
+  const handleSubmit = () => {
+    setSubmittedPicks(picks);
+  };
+
+  const submitState = getSubmitState(picks, submittedPicks);
+
   return (
     <DndContext
       sensors={sensors}
@@ -115,7 +146,7 @@ function Members() {
           </div>
 
           {/* Only the cards scroll, the filter bar and preferences bar stay in place */}
-          <section className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] content-start gap-4 overflow-y-auto">
+          <section className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] content-start gap-4 overflow-y-auto">
             {visibleMembers.map((member) => {
               const pickable = isPickable(member, me, round);
               const picked = picks.includes(member.id);
@@ -138,6 +169,9 @@ function Members() {
             round={round}
             items={pickedItems}
             onRemove={handleRemovePick}
+            submitState={submitState}
+            onSubmit={handleSubmit}
+            error={null}
           />
         )}
       </div>

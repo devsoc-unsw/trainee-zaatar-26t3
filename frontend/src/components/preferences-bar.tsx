@@ -1,7 +1,8 @@
 import type { PreferenceType } from "@backend/generated/prisma/enums";
 import { useDroppable } from "@dnd-kit/core";
 import { cn } from "@/lib/utils";
-import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Check, X } from "lucide-react";
 
 // Once member is picked, we store member's id, and the text to show (their name).
 export type PickItem = { id: string; label: string };
@@ -12,15 +13,26 @@ type PreferencesBarProps = {
   items: PickItem[];
   // Remove a preference from the bar
   onRemove: (id: string) => void;
+  submitState: SubmitState;
+  onSubmit: () => void;
+  // The backend's message if submitting failed, or null
+  error: string | null;
 };
 
 // The name the drag and drop kit uses for the bar, so the members page knows when a card was dropped on it.
 export const PREFERENCES_BAR_ID = "preferences-bar";
 
+// For the submit preferences button
+export type SubmitState =
+  "empty" | "unsubmitted" | "changed" | "saving" | "saved";
+
 export function PreferencesBar({
   round,
   items,
   onRemove,
+  submitState,
+  onSubmit,
+  error,
 }: PreferencesBarProps) {
   // useDroppable makes an element a drop area and returns
   // - setNodeRef: used to say the attached element is the drop area
@@ -39,6 +51,26 @@ export function PreferencesBar({
   if (isOver) {
     // Highlight the bar while a card hovers over it
     className = cn(className, "border-selected");
+  }
+
+  // The submit button only works when there's something new to send
+  let label: string;
+  let disabled: boolean;
+  if (submitState === "empty") {
+    label = "Submit";
+    disabled = true;
+  } else if (submitState === "unsubmitted") {
+    label = "Submit";
+    disabled = false;
+  } else if (submitState === "changed") {
+    label = "Save changes";
+    disabled = false;
+  } else if (submitState === "saving") {
+    label = "Saving…";
+    disabled = true;
+  } else {
+    label = "Saved";
+    disabled = true;
   }
 
   return (
@@ -76,6 +108,13 @@ export function PreferencesBar({
           </div>
         </li>
       </ol>
+      <div className="mt-auto flex flex-col gap-2">
+        <Button disabled={disabled} onClick={onSubmit}>
+          {label}
+          {submitState === "saved" && <Check className="size-4" />}
+        </Button>
+        {error && <p className="text-destructive text-sm">{error}</p>}
+      </div>
     </aside>
   );
 }
