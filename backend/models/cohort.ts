@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { CohortPhase } from "../generated/prisma/enums";
 
 /**
  * The type used to represent a cohort, returned by GET /cohorts/:cohortId
  */
 export type Cohort = {
   id: string;
+  phase: CohortPhase;
   name: string;
   description: string | null;
   createdAt: string;
@@ -15,12 +17,14 @@ export type Cohort = {
  */
 export function toCohort(cohort: {
   id: string;
+  phase: CohortPhase;
   name: string;
   description: string | null;
   createdAt: Date;
 }): Cohort {
   return {
     id: cohort.id,
+    phase: cohort.phase,
     name: cohort.name,
     description: cohort.description,
     createdAt: cohort.createdAt.toISOString(),
