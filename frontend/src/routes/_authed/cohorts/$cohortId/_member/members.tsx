@@ -1,20 +1,34 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { membersQueryOptions } from "@/queries/members";
+import type { CohortMember } from "@/types/members";
+import type { CohortRole } from "../../../../../../../backend/generated/prisma/enums";
 
 export const Route = createFileRoute(
   "/_authed/cohorts/$cohortId/_member/members",
 )({
-  component: Members
+  // Load the members before the page renders
+  loader: ({ context, params }) => {
+    return context.queryClient.ensureQueryData(
+      membersQueryOptions(params.cohortId),
+    );
+  },
+  component: Members,
 });
+
+// Filter search, can add degree and year
+type Filters = { search: string; role: "all" | CohortRole };
+
+function matchesFilters(member: CohortMember, filters: Filters): boolean {
+  if (filters.role !== "all" && member.role !== filters.role) {
+    return false;
+  }
+  return member.user.name.toLowerCase().includes(filters.search.toLowerCase());
+}
 
 function Members() {
   return (
-    <div className="flex h-screen gap-4 p-4">
-      <nav className="w-64 shrink-0 rounded-2xl border bg-white p-4">
-        navbar
-      </nav>
-      <main className="min-w-0 flex-1 overflow-hidden">
-        <Outlet />
-      </main>
+    <div >
+      members
     </div>
   );
 }
