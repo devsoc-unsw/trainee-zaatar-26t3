@@ -180,7 +180,7 @@ router.post<{ userId: string }>(
 /**
  * Fetch the cohorts for a user using their ID.
  */
-router.get("/:userId", async (req, res) => {
+router.get<{ userId: string }>("/:userId/cohorts", async (req, res) => {
   // Get user ID from path
   const userId = req.params.userId;
 
