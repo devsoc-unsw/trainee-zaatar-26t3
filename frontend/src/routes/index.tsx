@@ -9,7 +9,7 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#FBF6F2] text-center">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 text-center">
       <div className="h-52 overflow-hidden">
         <img src={logo} alt="" className="w-70" />
       </div>
