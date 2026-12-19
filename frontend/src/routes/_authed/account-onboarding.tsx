@@ -35,7 +35,7 @@ import {
 import { onboardUser } from "@/lib/api.ts";
 
 type AccountOnboardingSearch = {
-  redirect?: string; // page to return to after signing in
+  redirect?: string; // page to return to after completing account onboarding
 };
 
 export const Route = createFileRoute("/_authed/account-onboarding")({

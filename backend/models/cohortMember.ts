@@ -32,7 +32,7 @@ export type FullProfile = {
  * The allowed cohort onboarding answers.
  * Matching compares these exactly, so only these values can be saved.
  */
-export const FOCUS_OPTIONS = ["polished", "ambitious"] as const;
+export const FOCUS_OPTIONS = ["challenge", "upskilling", "vibes"] as const;
 export const TIMELINE_OPTIONS = ["term", "holidays", "both"] as const;
 
 /**
@@ -46,7 +46,7 @@ export const createCohortProfileSchema = z.strictObject({
 });
 
 /**
- * The type used to crete a cohort member profile, taken in by POST /cohorts/:cohortId/members/:memberId/onboarding
+ * The type used to create a cohort member profile, taken in by POST /cohorts/:cohortId/members/:memberId/onboarding
  */
 export type CreateCohortProfile = z.infer<typeof createCohortProfileSchema>;
 
