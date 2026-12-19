@@ -1,24 +1,7 @@
 import { backendUrl } from "@/lib/utils.ts";
 import axios from "axios";
 import type { OnboardUser, User } from "@/types/users.ts";
-
-export type InviteDetails = {
-  cohort: {
-    id: string;
-    name: string;
-    description: string | null;
-    createdAt: string;
-  };
-  type: "lead" | "trainee";
-  expirationDate: string;
-  uses: number;
-  maxUses: number | null;
-};
-
-export type AcceptInviteResponse = {
-  cohortId: string;
-  role: "lead" | "trainee";
-};
+import type { InviteDetails, AcceptInviteResponse } from "@/types/invites";
 
 /**
  * Make an authenticated POST request to the backend and return the JSON response.
