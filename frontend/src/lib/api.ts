@@ -2,6 +2,7 @@ import { backendUrl } from "@/lib/utils.ts";
 import axios from "axios";
 import type { OnboardUser, User } from "@/types/users.ts";
 import type { Cohort } from "@/types/cohorts.ts";
+import type { InviteDetails, AcceptInviteResponse } from "@/types/invites";
 
 /**
  * Make an authenticated GET request to the backend and return the JSON response.
