@@ -16,9 +16,7 @@ export const Route = createFileRoute("/sign-in")({
 
 function RouteComponent() {
   const { redirect: redirectParam } = Route.useSearch();
-
-  // TODO: When actually implementing sign in, have a sensible default redirect URL (cohorts dashboard for users?)
-  const redirect = redirectParam ?? "/default-redirect-url";
+  const redirect = redirectParam ?? "/cohorts";
 
   // Handle sign in logic for use when this page is implemented
   // It is worth noting that this handles the redirect once the user completes sign in

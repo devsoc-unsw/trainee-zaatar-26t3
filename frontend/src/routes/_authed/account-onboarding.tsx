@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
@@ -39,6 +39,14 @@ type AccountOnboardingSearch = {
 };
 
 export const Route = createFileRoute("/_authed/account-onboarding")({
+  beforeLoad: ({ context, search }) => {
+    if (context.user.isOnboarded) {
+      throw redirect({
+        to: search.redirect ?? "/cohorts",
+        replace: true,
+      });
+    }
+  },
   validateSearch: (
     search: Record<string, unknown>,
   ): AccountOnboardingSearch => ({
@@ -54,12 +62,6 @@ function AccountOnboarding() {
 
   // Get the logged-in user
   const { user } = Route.useRouteContext();
-
-  // Check if the user has already completed onboarding
-  if (user.isOnboarded) {
-    // TODO: Redirect to the active cohort, however that's determined
-    navigate({ to: redirectParam ?? "/no-cohort" });
-  }
 
   // Create TanStack form
   const formDefaults: OnboardUserInputType = {
@@ -84,8 +86,7 @@ function AccountOnboarding() {
       await onboardUser(user.id, onboardPayload);
 
       // Redirect to the user's landing page or set redirect
-      // TODO: Redirect to the active cohort, however that's determined
-      await navigate({ to: redirectParam ?? "/no-cohort" });
+      await navigate({ to: redirectParam ?? "/cohorts" });
     },
   });
 

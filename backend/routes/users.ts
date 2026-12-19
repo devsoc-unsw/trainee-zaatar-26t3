@@ -9,6 +9,7 @@ import {
   User,
 } from "../models/user";
 import { validateBody } from "../middleware/validate-body";
+import { toCohort } from "../models/cohort";
 
 // Create router for route group
 const router = Router();
@@ -175,6 +176,40 @@ router.post<{ userId: string }>(
     }
   },
 );
+
+/**
+ * Fetch the cohorts for a user using their ID.
+ */
+router.get<{ userId: string }>("/:userId/cohorts", async (req, res) => {
+  // Get user ID from path
+  const userId = req.params.userId;
+
+  // Check if the user exists
+  const userExists = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true },
+  });
+
+  // If the user doesn't exist, return a 404
+  if (!userExists) {
+    return res.status(404).json({
+      code: 404,
+      message: "No complete user found with provided ID.",
+    });
+  }
+
+  // Get the user's memberships
+  const memberships = await prisma.cohortMember.findMany({
+    where: { userId },
+    include: { cohort: true },
+  });
+
+  // Get the user's cohorts
+  const cohorts = memberships.map((member) => toCohort(member.cohort));
+
+  // Return the user's cohorts
+  res.status(200).json(cohorts);
+});
 
 // Export router as default export.
 export default router;
